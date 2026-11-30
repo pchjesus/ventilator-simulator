@@ -124,7 +124,7 @@ a:hover{color:var(--ex-teal)}
 body[data-study-area="learning"][data-presentation="learning"] .workspace{grid-template-columns:minmax(0,1fr)}
 body[data-study-area="learning"][data-presentation="learning"] #learning-panel{max-width:1170px!important;margin-left:auto;margin-right:auto}
 body[data-study-area="learning"][data-presentation="learning"]:not([data-study-only="false"]) #device-panel{display:none}
-body[data-study-area="learning"][data-presentation="learning"][data-study-only="false"] #device-panel{display:block}
+/* Keep the canonical mobile device disclosure and desktop study-only toggle. */
 body[data-study-area="clinical"] .workspace{grid-template-columns:minmax(0,1fr)}
 body[data-study-area="clinical"] #learning-panel{max-width:1170px!important;margin-left:auto;margin-right:auto}
 body[data-study-area="simulator"] .workspace{grid-template-columns:minmax(0,1fr)}
@@ -248,6 +248,14 @@ body[data-study-area="simulator"] #device-panel{max-width:1380px;margin-left:aut
 .footer{padding:22px 0 36px!important;margin-top:18px!important;border-top:1px solid #d6e3e6!important;
  font-size:12px!important;line-height:1.75!important;text-align:center;color:#6b8993!important}
 :is(.study-panel,.ventilator) [hidden]{display:none!important}
+@media(min-width:1101px){
+ body[data-study-area="learning"][data-presentation="learning"][data-study-only="false"] .workspace{
+  grid-template-columns:minmax(0,1.12fr) minmax(460px,.88fr)!important;
+ }
+ body[data-study-area="learning"][data-presentation="learning"][data-study-only="false"] #learning-panel{
+  max-width:none!important;width:100%!important;
+ }
+}
 @media(min-width:1101px){
  body[data-study-area="learning"][data-presentation="device"] .workspace{grid-template-columns:minmax(0,1.3fr) minmax(340px,.7fr)}
 }

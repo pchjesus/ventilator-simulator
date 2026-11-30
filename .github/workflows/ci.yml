@@ -44,7 +44,8 @@ jobs:
   browser:
     needs: scope
     if: needs.scope.outputs.tier != 'docs'
-    runs-on: ubuntu-latest
+    # Ubuntu 26.04 rollout breaks pinned Playwright 1.55 browser installation.
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
@@ -66,6 +67,7 @@ jobs:
           node tests/study-focus-browser-check.mjs
           node tests/learning-path-browser-check.mjs
           node tests/learning-room-browser-check.mjs
+          node tests/experience-rebuild-browser-check.mjs
       - name: Upload screenshots
         if: always()
         uses: actions/upload-artifact@v4
