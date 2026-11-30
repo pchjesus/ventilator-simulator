@@ -68,6 +68,8 @@ jobs:
           node tests/learning-path-browser-check.mjs
           node tests/learning-room-browser-check.mjs
           node tests/experience-rebuild-browser-check.mjs
+          python3 scripts/build-standalone-preview.py . artifacts/offline-review
+          node tests/offline-preview-browser-check.mjs
       - name: Upload screenshots
         if: always()
         uses: actions/upload-artifact@v4
@@ -133,6 +135,13 @@ jobs:
           for path in index.html learn.html styles.css experience-rebuild.css learning-room.css src/app.js src/learning-room.js src/lab-lessons.js src/core-quiz.js src/preclinical-cases.js; do
             curl --fail --silent --show-error --retry 5 --retry-delay 1 --retry-connrefused "http://127.0.0.1:8091/$path" -o /dev/null
           done
+      - name: Build directly openable offline review
+        run: python3 scripts/build-standalone-preview.py dist offline-review
+      - uses: actions/upload-artifact@v4
+        with:
+          name: offline-interactive-review
+          path: offline-review/
+          if-no-files-found: error
       - uses: actions/upload-artifact@v4
         with:
           name: pb980-web-only
