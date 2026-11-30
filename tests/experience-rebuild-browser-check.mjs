@@ -25,6 +25,13 @@ try{
   assert.equal(anim,"none","reduced motion decorative animation disabled");
   await p.locator('[data-study-target="simulator"]').click();
   assert.equal(await p.locator("body").getAttribute("data-study-area"),"simulator");
+  const device=await p.locator("#device-panel").boundingBox();
+  assert.ok(device && device.width>Math.min(width*0.65,900),"equipment must fill single grid track at "+width+": "+JSON.stringify(device));
+  if(width>=960){
+   await p.locator("#waveform-inspect").click();
+   assert.equal(await p.locator("#inspection-panel").isVisible(),true,"waveform inspection must remain clickable");
+   await p.locator("#waveform-inspect").click();
+  }
   await p.locator('[data-study-target="clinical"]').click();
   assert.equal(await p.locator("#panel-case").isVisible(),true);
   await p.locator('[data-study-target="learning"]').click();

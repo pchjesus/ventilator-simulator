@@ -401,3 +401,14 @@ body[data-study-area="simulator"] #device-panel{max-width:1380px;margin-left:aut
   scrollbar-width:thin;
  }
 }
+
+/* Full-width equipment mode must fill its single grid track. Explicit auto
+ * margins otherwise shrink the grid item to a 28px min-content box while
+ * its inner controls visually escape the parent (un-clickable targets). */
+body[data-study-area="simulator"] #device-panel{
+ width:100%!important;
+ min-width:0!important;
+ max-width:1380px!important;
+ justify-self:stretch!important;
+ margin-inline:auto!important;
+}

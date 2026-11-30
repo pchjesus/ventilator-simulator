@@ -341,13 +341,6 @@ try {
   assert.equal(await gridButton.getAttribute("aria-pressed"),"true");
   const fixedReadouts=await desktop.locator("#monitor").innerText();
   const staticPressure=desktop.locator('#graph-pressure [data-phase="mandatory"]');
-  console.log("UX_REBUILD_PRE_ANALYSIS",JSON.stringify(await desktop.evaluate(()=>{
-    const ids=["#waveform-inspect","#device-panel","#learning-panel",".workspace","#panel-core","#panel-case",".study-panel"];
-    const rect=el=>el?Object.fromEntries(["x","y","width","height","top","bottom"].map(k=>[k,Math.round(el.getBoundingClientRect()[k])])):null;
-    return {scrollY,body:{...document.body.dataset},viewport:{w:innerWidth,h:innerHeight},
-      nodes:ids.map(id=>{const el=document.querySelector(id);const st=el?getComputedStyle(el):null;return {id,rect:rect(el),hidden:el?.hidden,position:st?.position,overflowY:st?.overflowY,transform:st?.transform,scrollTop:el?.scrollTop,scrollHeight:el?.scrollHeight}})}
-  })));
-  await desktop.screenshot({path:"artifacts/browser/debug-waveform-preclick.png",fullPage:false});
   await analysisButton.click();
   assert.equal(await inspectPanel.isVisible(),true);
   assert.equal(await desktop.locator("#waveform-pause").getAttribute("aria-pressed"),"true");
