@@ -434,3 +434,15 @@ body{overflow-x:visible!important}
 @media(prefers-reduced-motion:reduce){
  .site-header{backdrop-filter:none;-webkit-backdrop-filter:none}
 }
+
+/* Mobile header must hold tools on the right. Legacy .site-header first-child
+ * flex:1 1 100% wrapped tools onto a left-aligned second row, placing the
+ * 290px absolute dropdown at x=-174 on a 360px screen. */
+@media(max-width:700px){
+ .site-header{display:flex!important;flex-wrap:nowrap!important;align-items:center!important;justify-content:space-between!important}
+ .site-header>.studio-brand{flex:1 1 auto!important;min-width:0!important}
+ .studio-brand>div{min-width:0!important}
+ .studio-brand h1{overflow-wrap:anywhere}
+ .header-tools{align-self:center!important;flex:0 0 auto!important;margin-left:auto!important;min-width:95px!important}
+ .header-tools .header-actions{right:0!important;left:auto!important;width:min(290px,calc(100vw - 28px))!important}
+}

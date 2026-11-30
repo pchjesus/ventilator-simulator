@@ -35,6 +35,9 @@ try{
   await p.evaluate(()=>window.scrollTo(0,Math.min(1100,document.documentElement.scrollHeight-900)));
   const header=await p.locator(".site-header").boundingBox();
   assert.ok(header && header.y>=-2 && header.y+header.height<=900,"sticky header tools stay reachable "+width);
+  const toolsBounds=await p.locator(".header-actions").boundingBox();
+  assert.ok(toolsBounds && toolsBounds.x>=-1 && toolsBounds.x+toolsBounds.width<=width+1,
+    "tools panel must be fully within viewport "+width+": "+JSON.stringify(toolsBounds));
   await p.locator("#open-manual").click();
   assert.equal(await p.locator("#manual-dialog").evaluate(el=>el.open),true,"manual opens after deep scrolling "+width);
   await p.locator("#manual-dialog").getByRole("button",{name:"설명서 닫기"}).click();

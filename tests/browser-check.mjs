@@ -613,11 +613,6 @@ try {
   await mobile.locator("#mobile-tools > summary").click();
   await mobile.getByRole("button",{name:"설정 초기화"}).click();
   await mobile.getByRole("button",{name:"빠른 학습 모드"}).click();
-  console.log("UX_MOBILE_HEADER_DEBUG",JSON.stringify(await mobile.evaluate(()=>{
-   const queries=["#open-manual","#mobile-tools",".site-header",".header-actions","body","html"];
-   return {scrollY,innerWidth,innerHeight,nodes:queries.map(q=>{const el=q==="body"?document.body:q==="html"?document.documentElement:document.querySelector(q);const s=getComputedStyle(el);const b=el.getBoundingClientRect();return {q,rect:[b.x,b.y,b.width,b.height].map(Math.round),display:s.display,position:s.position,overflow:s.overflow,transform:s.transform,open:el.open,scrollHeight:el.scrollHeight}})};
-  })));
-  await mobile.screenshot({path:"artifacts/browser/debug-mobile-header-preclick.png",fullPage:false});
   await mobile.locator("#open-manual").click();
   assert.equal(await mobile.locator("#manual-dialog").isVisible(),true);
   const mobileDialog=await mobile.locator("#manual-dialog").boundingBox();
