@@ -371,6 +371,11 @@ try {
   // Independent top-level native dialogs — not the existing setting editor.
   const manual=desktop.locator("#manual-dialog");
   const changes=desktop.locator("#changelog-dialog");
+  console.log("UX_HEADER_DEBUG",JSON.stringify(await desktop.evaluate(()=>{
+   const queries=["#open-manual","#mobile-tools",".site-header",".studio-brand","body","html","main.workspace"];
+   return {scrollY,innerWidth,innerHeight,nodes:queries.map(q=>{const el=q==="body"?document.body:q==="html"?document.documentElement:document.querySelector(q);const s=getComputedStyle(el);const b=el.getBoundingClientRect();return {q,rect:[b.x,b.y,b.width,b.height].map(Math.round),display:s.display,position:s.position,overflow:s.overflow,transform:s.transform,scrollHeight:el.scrollHeight}})};
+  })));
+  await desktop.screenshot({path:"artifacts/browser/debug-header-preclick.png",fullPage:false});
   await desktop.locator("#open-manual").click();
   assert.equal(await manual.isVisible(),true);
   assert.equal(await manual.locator(".manual-section").count(),7);
