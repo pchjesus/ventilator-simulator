@@ -25,7 +25,14 @@ try{
  assert.deepEqual(errors,[],"offline JavaScript runtime errors");
  await p.locator(".learning-room-entry").click();
  await p.waitForURL(/Boyacto_Independent_Learning\.html/);
- assert.equal(await p.locator("[data-action=start]").count()>0,true,"original Boyacto course");
+ await p.waitForFunction(()=>document.querySelector(".a-shell [data-action=learn]")!==null);
+ assert.equal(await p.locator(".a-shell [data-action=learn]").count(),1,"Boyacto original first-use A screen");
+ await p.locator(".a-shell [data-action=learn]").click();
+ assert.ok(await p.locator('[data-action=learn], [data-region=monitor], .lesson-flow').count()>0,
+   "original Boyacto learning controls remain reachable");
+ assert.equal(await p.locator("a.legacy-link").first().getAttribute("href"),
+   "./Ventilator_Interactive_Review.html","offline return link must lead back to bundled studio");
+ assert.deepEqual(errors,[],"both pages must run without JavaScript exceptions");
  await p.locator("a.legacy-link").first().click();
  await p.waitForURL(/Ventilator_Interactive_Review\.html/);
  await p.waitForFunction(()=>document.getElementById("learning-progress-status")?.textContent?.includes("CORE:"));

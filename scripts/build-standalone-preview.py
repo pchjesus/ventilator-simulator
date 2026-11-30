@@ -30,6 +30,12 @@ def code_for(entry):
         use="\n".join("const {"+fields+"}=__mods["+repr(dep)+"];" for fields,dep in imports[path])
         names=set(re.findall(r"^export\s+(?:const|let|var|function|class)\s+([a-zA-Z_$][\w$]*)",source,re.M))
         if path=="src/waveform-compare.js":names.update(["COMPARE_DURATION","COMPARE_COUNT"])
+        if path=="src/learning-room.js":
+            # The Boyacto link lives in a JavaScript template literal, not in learn.html.
+            # Rewire ONLY the generated review; untouched original sources remain identical.
+            old='href="./index.html"'
+            if source.count(old)!=1:raise RuntimeError("unexpected Boyacto legacy-link contract")
+            source=source.replace(old,'href="./Ventilator_Interactive_Review.html"')
         source=imp.sub("",source)
         source=re.sub(r"^export\s+(?=(?:const|let|var|function|class)\b)","",source,flags=re.M)
         publish="" if path==entry else "\n__mods["+repr(path)+"]={"+",".join(sorted(names))+"};"
