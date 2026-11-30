@@ -27,6 +27,39 @@ try{
   assert.equal(await p.locator("body").getAttribute("data-study-area"),"simulator");
   const device=await p.locator("#device-panel").boundingBox();
   assert.ok(device && device.width>Math.min(width*0.65,900),"equipment must fill single grid track at "+width+": "+JSON.stringify(device));
+  // Regression: 320–390px Android showed an 85px-wide settings column
+  // even though #device-panel itself occupied the full viewport grid track.
+  if(width<=700){
+   const geometry=await p.evaluate(()=>{
+    const bounds=(query)=>document.querySelector(query).getBoundingClientRect();
+    const bottom=bounds("#device-panel .vent-bottom");
+    const settings=bounds("#device-panel .settings-area");
+    const patient=bounds("#device-panel .setup-panel");
+    const shortcuts=bounds("#device-panel .access-icons");
+    const tiles=[...document.querySelectorAll("#settings .setting")].map(el=>el.getBoundingClientRect());
+    return {bottomWidth:bottom.width,settingsWidth:settings.width,patientTop:patient.top,
+     settingsTop:settings.top,shortcutsTop:shortcuts.top,minTileWidth:Math.min(...tiles.map(r=>r.width)),
+     allTilesContained:tiles.every(r=>r.left>=bottom.left-1&&r.right<=bottom.right+1),
+     tileCount:tiles.length};
+   });
+   assert.equal(geometry.tileCount,7,"all seven settings render on "+width);
+   assert.ok(geometry.settingsWidth>=geometry.bottomWidth*.94,
+    "mobile settings must use full console width at "+width+": "+JSON.stringify(geometry));
+   assert.ok(geometry.patientTop<geometry.settingsTop&&geometry.settingsTop<geometry.shortcutsTop,
+    "mobile patient/settings/shortcuts stacked in DOM order at "+width+": "+JSON.stringify(geometry));
+   assert.ok(geometry.minTileWidth>=110&&geometry.allTilesContained,
+    "mobile settings must remain readable and contained at "+width+": "+JSON.stringify(geometry));
+   await p.locator("#settings .setting-select").first().click();
+   assert.equal(await p.locator("#setting-editor").evaluate(el=>el.open),true,
+    "mobile settings editor must remain operable "+width);
+   await p.locator("#editor-cancel").click();
+   assert.equal(await p.locator("#setting-editor").evaluate(el=>el.open),false,
+    "cancel closes mobile settings editor "+width);
+   await p.locator("#mode-quick").click();
+   assert.equal(await p.locator("#mode-quick").getAttribute("aria-pressed"),"true");
+   await p.locator("#mode-device").click();
+   assert.equal(await p.locator("#mode-device").getAttribute("aria-pressed"),"true");
+  }
   if(width>=960){
    await p.locator("#waveform-inspect").click();
    assert.equal(await p.locator("#inspection-panel").isVisible(),true,"waveform inspection must remain clickable");
