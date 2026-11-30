@@ -32,6 +32,12 @@ try{
    assert.equal(await p.locator("#inspection-panel").isVisible(),true,"waveform inspection must remain clickable");
    await p.locator("#waveform-inspect").click();
   }
+  await p.evaluate(()=>window.scrollTo(0,Math.min(1100,document.documentElement.scrollHeight-900)));
+  const header=await p.locator(".site-header").boundingBox();
+  assert.ok(header && header.y>=-2 && header.y+header.height<=900,"sticky header tools stay reachable "+width);
+  await p.locator("#open-manual").click();
+  assert.equal(await p.locator("#manual-dialog").evaluate(el=>el.open),true,"manual opens after deep scrolling "+width);
+  await p.locator("#manual-dialog").getByRole("button",{name:"설명서 닫기"}).click();
   await p.locator('[data-study-target="clinical"]').click();
   assert.equal(await p.locator("#panel-case").isVisible(),true);
   await p.locator('[data-study-target="learning"]').click();
