@@ -35,6 +35,10 @@ try{
   await p.evaluate(()=>window.scrollTo(0,Math.min(1100,document.documentElement.scrollHeight-900)));
   const header=await p.locator(".site-header").boundingBox();
   assert.ok(header && header.y>=-2 && header.y+header.height<=900,"sticky header tools stay reachable "+width);
+  // Original B1 mobile contract keeps secondary tools inside a deliberate disclosure.
+  if(width<=700 && await p.locator("#mobile-tools").getAttribute("open")===null){
+    await p.locator("#mobile-tools > summary").click();
+  }
   const toolsBounds=await p.locator(".header-actions").boundingBox();
   assert.ok(toolsBounds && toolsBounds.x>=-1 && toolsBounds.x+toolsBounds.width<=width+1,
     "tools panel must be fully within viewport "+width+": "+JSON.stringify(toolsBounds));
