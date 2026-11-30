@@ -386,3 +386,18 @@ body[data-study-area="simulator"] #device-panel{max-width:1380px;margin-left:aut
 }
 
 /* Explicit task animations remain smooth; global smooth scrolling destabilizes long clinical pages, auto-focus and button actions. */
+
+/* In a long lesson / CASE, keep device controls reachable without scrolling
+ * the entire document back to the top. The student may scroll the equipment
+ * panel independently (same DOM and state). Never apply to the standalone
+ * equipment mode or the study-only single-column reading mode. */
+@media(min-width:1101px){
+ body[data-study-area="learning"]:not([data-study-only="true"]) #device-panel{
+  position:sticky!important;
+  top:12px!important;
+  max-height:calc(100vh - 24px)!important;
+  overflow-y:auto!important;
+  overscroll-behavior:contain;
+  scrollbar-width:thin;
+ }
+}
