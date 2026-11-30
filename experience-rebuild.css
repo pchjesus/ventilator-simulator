@@ -346,3 +346,18 @@ body[data-study-area="simulator"] #device-panel{max-width:1380px;margin-left:aut
  button,a,.study-area-nav button:before,.study-panel .core-concept{transition:none!important}
  button:active,.experience-primary-link:hover,.learning-room-entry:hover,.study-panel .core-concept:hover,.study-area-nav button:hover{transform:none!important}
 }
+
+/* CORE quiz must keep the existing dual-pane sticky reading contract.
+ * Only the quiz pane scrolls, leaving the simulator visible on desktop.
+ * Study-only focus remains an unbounded single-column reading document. */
+@media(min-width:1101px){
+ .study-panel.core-quiz-active{
+  position:sticky!important;top:12px!important;
+  max-height:calc(100vh - 24px)!important;
+  overflow-y:auto!important;overscroll-behavior:contain;
+  scrollbar-gutter:stable;scrollbar-width:thin;
+ }
+ body[data-study-only="true"] .study-panel.core-quiz-active{
+  position:static!important;max-height:none!important;overflow:visible!important;
+ }
+}
