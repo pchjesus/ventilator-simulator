@@ -38,8 +38,9 @@ def code_for(entry):
 def build(input_html,style_paths,entry,out_name,old_link,new_link):
     html=(root/input_html).read_text(encoding="utf-8")
     html=re.sub(r'\s*<link rel="stylesheet" href="\./[a-zA-Z0-9_./-]+">',"",html)
-    html=re.sub(r'\s*<script src="\./src/[a-zA-Z0-9_./-]+" type="module"></script>',"",html)
-    if "<script src=" in html:raise RuntimeError("unexpected external script in "+input_html)
+    # Both <script src="..." type="module"> and Boyacto's reversed attribute order.
+    html=re.sub(r'\s*<script\b(?=[^>]*\btype="module")(?=[^>]*\bsrc="\./src/[a-zA-Z0-9_./-]+")[^>]*></script>',"",html)
+    if re.search(r'<script\b[^>]*\bsrc=',html):raise RuntimeError("unexpected external script in "+input_html)
     css="\n".join((root/f).read_text(encoding="utf-8") for f in style_paths)
     html=html.replace("</head>","<style>\n"+css+"\n</style>\n</head>")
     if old_link not in html:raise RuntimeError("missing original navigation "+old_link)
