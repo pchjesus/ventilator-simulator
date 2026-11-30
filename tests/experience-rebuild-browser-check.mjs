@@ -9,6 +9,7 @@ try{
   const p=await browser.newPage({viewport:{width,height:900},reducedMotion:"reduce"});
   await p.goto(URL,{waitUntil:"networkidle"});
   await p.waitForFunction(()=>document.getElementById("learning-progress-status")?.textContent?.includes("CORE:"));
+  await p.screenshot({path:"artifacts/browser/experience-firstload-"+width+".png",fullPage:false});
   assert.equal(await p.locator(".experience-intro").count(),1,"real redesigned landing");
   assert.equal(await p.locator(".study-area-nav button").count(),3,"three canonical workspaces");
   assert.equal(await p.locator("#monitor .readout").count(),7,"seven monitoring examples");

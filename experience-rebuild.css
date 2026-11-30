@@ -361,3 +361,26 @@ body[data-study-area="simulator"] #device-panel{max-width:1380px;margin-left:aut
   position:static!important;max-height:none!important;overflow:visible!important;
  }
 }
+
+/* First-use reflow: visual character without pushing the task controls below the fold. */
+@media(min-width:701px){
+ .experience-intro{min-height:245px;padding-top:24px!important;padding-bottom:25px!important}
+ .experience-intro h2{font-size:clamp(32px,3.1vw,45px);line-height:1.16;margin-bottom:11px!important}
+ .experience-kicker{margin-bottom:11px!important}
+ .experience-intro-lead{font-size:14px;line-height:1.67;margin-bottom:16px!important;max-width:560px}
+ .experience-trace svg{height:51px!important}
+ .experience-illustration-graphs{padding-top:4px!important}
+ .experience-illustration-top,.experience-illustration-foot{padding-top:8px!important;padding-bottom:8px!important}
+ .warning{margin-bottom:16px!important}
+ .experience-command{gap:8px!important}
+ .study-area-nav button{min-height:74px!important;padding:12px 17px!important}
+ .reading-entry{margin-bottom:13px!important}
+}
+@media(max-width:700px){
+ .experience-intro{padding:25px 23px!important;gap:0!important}
+ .experience-intro h2{font-size:clamp(29px,7.2vw,36px);line-height:1.22;margin-bottom:11px}
+ .experience-kicker{margin-bottom:13px}
+ .experience-intro-lead{font-size:13px;line-height:1.7;margin-bottom:17px}
+ .experience-illustration{display:none!important}
+ .warning{margin-top:9px!important;margin-bottom:14px!important}
+}
