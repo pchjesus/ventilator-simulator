@@ -446,3 +446,12 @@ body{overflow-x:visible!important}
  .header-tools{align-self:center!important;flex:0 0 auto!important;margin-left:auto!important;min-width:95px!important}
  .header-tools .header-actions{right:0!important;left:auto!important;width:min(290px,calc(100vw - 28px))!important}
 }
+
+/* Preserve 7 fixed readouts simultaneously; long I:E ratio must never clip.
+ * Optical adjustment only, not a change to the fixed educational value. */
+.monitor-data .readout:nth-child(4) strong{
+ font-size:clamp(15px,1.2vw,18px)!important;
+ letter-spacing:-.035em!important;
+ white-space:nowrap!important;
+ font-variant-numeric:tabular-nums;
+}
