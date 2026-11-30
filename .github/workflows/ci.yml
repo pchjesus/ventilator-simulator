@@ -83,11 +83,12 @@ jobs:
       - name: Stage public-safe static web files only
         run: |
           mkdir -p dist/src
-          cp index.html styles.css learn.html learning-room.css dist/
+          cp index.html styles.css experience-rebuild.css learn.html learning-room.css dist/
           cp src/app.js src/sim-model.js src/waveform-model.js src/waveform-compare.js src/lab-engine.js src/lab-lessons.js src/setting-editor.js src/education-content.js src/release-notes.js src/waveform-inspector.js src/preclinical-cases.js src/case-clinical-data.js src/case-actions.js src/case-engine.js src/case-quality.js src/device-learning.js src/student-learning.js src/core-quiz.js src/learning-room.js src/learning-room-state.js dist/src/
           touch dist/.nojekyll
           test -s dist/index.html
           test -s dist/styles.css
+          test -s dist/experience-rebuild.css
           test -s dist/learn.html
           test -s dist/learning-room.css
           test -s dist/src/learning-room.js
@@ -127,7 +128,7 @@ jobs:
           python3 -m http.server 8091 --bind 127.0.0.1 --directory dist >/tmp/ventilator-v060-http.log 2>&1 &
           SERVER_PID=$!
           trap 'kill $SERVER_PID || true' EXIT
-          for path in index.html learn.html styles.css learning-room.css src/app.js src/learning-room.js src/lab-lessons.js src/core-quiz.js src/preclinical-cases.js; do
+          for path in index.html learn.html styles.css experience-rebuild.css learning-room.css src/app.js src/learning-room.js src/lab-lessons.js src/core-quiz.js src/preclinical-cases.js; do
             curl --fail --silent --show-error --retry 5 --retry-delay 1 --retry-connrefused "http://127.0.0.1:8091/$path" -o /dev/null
           done
       - uses: actions/upload-artifact@v4

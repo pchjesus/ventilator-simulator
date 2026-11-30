@@ -6,50 +6,77 @@
   <meta name="theme-color" content="#26343f">
   <title>PB980 Ventilator Simulator v0.5.4 | Student Focus</title>
   <link rel="stylesheet" href="./styles.css">
+  <link rel="stylesheet" href="./experience-rebuild.css">
   <script src="./src/app.js" type="module"></script>
 </head>
 <body>
   <header class="site-header">
-    <div><p class="eyebrow">VENTILATOR SIMULATOR <span id="version"></span></p>
-      <h1>Puritan Bennett 980 <small>교육용 화면</small></h1></div>
+    <div class="studio-brand" aria-label="Ventilator Simulator">
+      <span class="studio-brand-mark" aria-hidden="true">V<span class="studio-brand-pulse"></span></span>
+      <div><p class="eyebrow">VENTILATOR · STUDENT STUDIO <span id="version"></span></p>
+        <h1>Puritan Bennett 980 <small>교육용 시뮬레이터</small></h1></div>
+    </div>
     <details id="mobile-tools" class="header-tools" open>
-      <summary>도구 · 설명서 / 기록 / 초기화</summary>
+      <summary>도구 및 설정 <span aria-hidden="true">⌄</span></summary>
       <nav class="header-actions" aria-label="학습 도구">
-      <button id="open-manual" type="button" class="top-action" aria-haspopup="dialog" aria-controls="manual-dialog"><span aria-hidden="true">▤</span> 설명서</button>
-      <button id="open-changelog" type="button" class="top-action" aria-haspopup="dialog" aria-controls="changelog-dialog"><span aria-hidden="true">◷</span> 패치 내역</button>
-      <button id="reset" type="button" class="reset">설정 초기화</button>
+        <button id="open-manual" type="button" class="top-action" aria-haspopup="dialog" aria-controls="manual-dialog">사용 설명서</button>
+        <button id="open-changelog" type="button" class="top-action" aria-haspopup="dialog" aria-controls="changelog-dialog">변경 기록</button>
+        <button id="reset" type="button" class="reset">설정 초기화</button>
       </nav>
     </details>
   </header>
-  <a class="learning-room-entry" href="./learn.html"><span>새 학습실 열기</span><span aria-hidden="true">↗</span></a>
-  <p class="warning" role="note">실제 환자 치료에 사용 불가 · PB980 내부 화면 구성 참고형(실물과 동작 다름) · 상단 monitoring 값은 고정 예시, 아래 움직이는 파형은 단순화된 설명용 모델로 실제 환자 측정값이 아님</p>
-  <nav class="study-area-nav" aria-label="학습 영역 선택">
-    <button type="button" data-study-target="simulator" aria-pressed="false">① 시뮬레이터</button>
-    <button type="button" data-study-target="learning" aria-pressed="true">② 학습</button>
-    <button type="button" data-study-target="clinical" aria-pressed="false">③ 임상 적용</button>
-  </nav>
+  <section class="experience-intro" aria-labelledby="experience-intro-title">
+    <div class="experience-intro-copy">
+      <p class="experience-kicker"><span class="experience-kicker-dot" aria-hidden="true"></span> EXPLORE / UNDERSTAND / PRACTICE</p>
+      <h2 id="experience-intro-title">호흡기의 숫자에서<br><em>변화의 원리</em>까지.</h2>
+      <p class="experience-intro-lead">처음 배우는 사람은 개념에서, 익숙한 사람은 장비 화면에서. 설정을 살펴보고 파형을 비교한 뒤 가상 사례에 적용하는 학습 공간이야.</p>
+      <div class="experience-intro-actions">
+        <a class="experience-primary-link" href="#learning-panel">학습 내용 살펴보기 <span aria-hidden="true">↗</span></a>
+        <a class="learning-room-entry" href="./learn.html"><span>Boyacto 독립 학습실</span><span aria-hidden="true">↗</span></a>
+      </div>
+    </div>
+    <div class="experience-illustration" aria-label="교육용 압력·유량·용적 파형을 상징하는 추상적 도식. 실제 시뮬레이터의 측정값 아님" role="img">
+      <div class="experience-illustration-top"><span class="experience-dots" aria-hidden="true"><i></i><i></i><i></i></span><span>WAVEFORM / VISUAL INDEX</span><b>EDU · 01</b></div>
+      <div class="experience-illustration-graphs" aria-hidden="true">
+        <div class="experience-trace"><span>01 <strong>PRESSURE</strong></span><svg viewBox="0 0 500 67" preserveAspectRatio="none"><path d="M0 52H500" class="experience-axis"/><path d="M0 52 L36 52 C49 52 53 21 65 21 H130 Q137 21 140 36 L148 52 H191 C209 52 204 21 219 21 H282 Q290 21 295 52 H337 C349 52 350 21 365 21 H430 Q440 22 444 52 H500" class="experience-trace-line pressure"/></svg></div>
+        <div class="experience-trace"><span>02 <strong>FLOW</strong></span><svg viewBox="0 0 500 67" preserveAspectRatio="none"><path d="M0 34H500" class="experience-axis"/><path d="M0 34H37 Q50 5 63 5 Q84 5 94 34 Q120 58 150 52 Q169 49 182 34 H191 Q207 6 220 6 Q247 7 255 34 Q280 59 303 51 Q321 45 334 34 Q346 6 366 6 Q397 8 409 34 Q439 59 455 49 Q476 43 493 34 H500" class="experience-trace-line flow"/></svg></div>
+        <div class="experience-trace"><span>03 <strong>VOLUME</strong></span><svg viewBox="0 0 500 67" preserveAspectRatio="none"><path d="M0 58H500" class="experience-axis"/><path d="M0 58H35 Q53 57 67 12 H119 Q136 12 142 33 Q153 57 183 58 H193 Q206 58 219 12 H277 Q295 12 300 34 Q313 57 334 58 H338 Q351 58 366 12 H425 Q440 12 447 34 Q458 57 500 58" class="experience-trace-line volume"/></svg></div>
+      </div>
+      <p class="experience-illustration-foot"><span>OBSERVE <b>→</b> CHANGE <b>→</b> INTERPRET</span><small>개념을 보여주기 위한 장식 도식</small></p>
+    </div>
+  </section>
+  <p class="warning" role="note"><strong>교육용 · 실제 치료에 사용 불가</strong> PB980 화면을 참고했지만 실제 기기와 동작이 달라. 상단 모니터 수치는 서로 독립적인 고정 예시이며, 움직이는 압력·유량·용적 파형은 단순 생성 곡선이야.</p>
+  <div class="experience-command">
+    <p class="experience-section-label">YOUR WORKSPACE <span>학습 목적을 선택해</span></p>
+    <nav class="study-area-nav" aria-label="학습 영역 선택">
+      <button type="button" data-study-target="simulator" aria-pressed="false"><span class="experience-nav-index">01</span><span class="experience-nav-main">장비 조작</span><small>설정 · 파형 관찰</small><span class="experience-nav-arrow" aria-hidden="true">↗</span></button>
+      <button type="button" data-study-target="learning" aria-pressed="true"><span class="experience-nav-index">02</span><span class="experience-nav-main">개념과 실습</span><small>CORE · 파형 LAB</small><span class="experience-nav-arrow" aria-hidden="true">↗</span></button>
+      <button type="button" data-study-target="clinical" aria-pressed="false"><span class="experience-nav-index">03</span><span class="experience-nav-main">가상 임상 사례</span><small>CASE · 판단 연습</small><span class="experience-nav-arrow" aria-hidden="true">↗</span></button>
+    </nav>
+  </div>
   <p id="study-area-note" class="study-area-note" aria-live="polite">핵심 개념을 공부하면서 원래 장비 화면을 함께 볼 수 있어.</p>
   <button type="button" id="clinical-device-toggle" hidden aria-controls="device-panel" aria-expanded="false">참고용 장비 화면 펼치기 (CASE와 독립)</button>
   <section class="view-toolbar" aria-label="화면 보기 및 학습 배치">
+    <div class="experience-toolbar-heading"><strong>화면 조절</strong><span>필요한 만큼만 보여줄게.</span></div>
     <div class="view-toolbar-group" role="group" aria-label="UI 보기 방식">
-      <span class="view-toolbar-label">보기</span>
+      <span class="view-toolbar-label">모드</span>
       <button type="button" class="view-choice" data-presentation="learning" aria-pressed="true">기본 학습</button>
       <button type="button" class="view-choice" data-presentation="device" aria-pressed="false">장비 탐색</button>
     </div>
     <div class="view-toolbar-group" role="group" aria-label="화면 배치">
-      <span class="view-toolbar-label">화면</span>
+      <span class="view-toolbar-label">레이아웃</span>
       <button type="button" class="view-choice" data-layout="learning" aria-pressed="true">학습 집중</button>
       <button type="button" class="view-choice" data-layout="balanced" aria-pressed="false">나란히</button>
       <button type="button" class="view-choice" data-layout="device" aria-pressed="false">장비 집중</button>
     </div>
     <button type="button" id="study-only-toggle" class="view-choice study-only-toggle" aria-pressed="false" aria-controls="device-panel">학습만 크게 보기</button>
-    <div class="view-jump-links"><a href="#learning-panel">학습으로 이동 ↓</a><a href="#device-panel">장비로 이동 ↑</a></div>
-    <p class="compact-layout-help">좁은 화면에서는 한 열로 표시돼. 세 가지 배치 선택은 넓은 화면에서 그대로 적용돼.</p>
+    <div class="view-jump-links"><a href="#learning-panel">학습 위치</a><a href="#device-panel">장비 위치</a></div>
+    <p class="compact-layout-help">좁은 화면에서는 정보를 세로로 배치해. 장비 화면은 필요할 때 펼칠 수 있어.</p>
     <button id="mobile-device-toggle" type="button" aria-controls="device-panel" aria-expanded="false">장비 화면 펼치기</button>
   </section>
   <div class="reading-entry">
-    <button id="open-reading" class="reading-open" type="button" aria-haspopup="dialog" aria-controls="reading-dialog">⌕ 표시값 큰 글씨로 읽기</button>
-    <span>모니터 7개 · 설정 7개 · 파형 3종 (읽기 전용)</span>
+    <button id="open-reading" class="reading-open" type="button" aria-haspopup="dialog" aria-controls="reading-dialog">표시값 크게 읽기 <span aria-hidden="true">↗</span></button>
+    <span>모니터 7개 · 설정 7개 · 생성 파형 3종 <strong>읽기 전용</strong></span>
   </div>
   <main class="workspace">
     <section class="ventilator" id="device-panel" aria-label="PB980 스타일 교육용 인공호흡기 디스플레이">
@@ -128,6 +155,7 @@
       <div class="bezel-controls" aria-hidden="true"><span>☼<small>Display</small></span><span>▣<small>Lock</small></span><span>◈<small>Alarm</small></span><span>◖<small>Manual</small></span><i class="rotary-knob"></i><span>◖<small>Insp</small></span><span>◗<small>Exp</small></span><span>↻<small>Reset</small></span><span>◉<small>Audio Pause</small></span></div>
     </section>
     <aside class="study-panel" id="learning-panel" aria-label="학습 보조 영역">
+      <header class="experience-learning-heading"><span class="experience-lesson-index">02 / LEARNING SPACE</span><h2>한 번에 하나씩,<br>확실하게 이해하기.</h2><p>개념은 천천히, 확인은 직접. 순서대로 해도 되고 필요한 주제부터 시작해도 돼.</p></header>
       <p class="student-path-label">실습 전 핵심 학습 · 기본부터 시작하기</p>
       <p class="learning-onboarding">용어와 화면 구분 → 개념 카드 6개 → 형성평가 10문항 → CASE 01~04 → 피드백 복습. 장비 화면의 값은 실제 측정값이 아니야.</p>
       <div class="data-source-legend" aria-label="네 종류의 교육 자료">
@@ -303,6 +331,6 @@
       </div>
     </form>
   </dialog>
-  <footer class="footer">교육용 베타 v0.5.1 · 브라우저에서 동작하는 교육용 프런트엔드 · 임상/장비 동작 검증 전</footer>
+  <footer class="footer">EDUCATIONAL SIMULATION · 기능 검토용 디자인 시안 · 실제 환자 치료 및 기기 운용에 사용 불가 · 임상/실기기 검증 전</footer>
 </body>
 </html>
