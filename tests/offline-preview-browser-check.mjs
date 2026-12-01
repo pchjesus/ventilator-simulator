@@ -14,12 +14,12 @@ try{
  assert.equal(await p.locator("#settings .setting").count(),7,"offline settings");
  assert.equal(await p.locator("#lab-start").count(),1,"offline LAB");
  assert.equal(await p.locator("#case-content").count(),1,"offline CASE");
- await p.locator('[data-study-target="simulator"]').click();
- assert.equal(await p.locator("body").getAttribute("data-study-area"),"simulator");
- await p.locator('[data-study-target="clinical"]').click();
+ await p.locator('[data-learning-jump="case"]').click();
+ assert.equal(await p.locator(".learning-quick-nav [aria-current=step]").getAttribute("data-learning-jump"),"case");
  assert.equal(await p.locator("#panel-case").isVisible(),true,"offline CASE visible");
- await p.locator('[data-study-target="learning"]').click();
- await p.locator("#open-reading").click();
+ await p.locator('[data-learning-jump="concepts"]').click();
+ await p.locator("#mobile-tools>summary").click();
+ await p.locator("#wb3-open-reading").click();
  assert.equal(await p.locator("#reading-dialog").evaluate(x=>x.open),true,"offline accessible read-only dialog");
  await p.locator("#reading-close").click();
  assert.deepEqual(errors,[],"offline JavaScript runtime errors");

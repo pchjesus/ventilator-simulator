@@ -51,12 +51,19 @@ def build(input_html,style_paths,entry,out_name,old_link,new_link):
     html=html.replace("</head>","<style>\n"+css+"\n</style>\n</head>")
     if old_link not in html:raise RuntimeError("missing original navigation "+old_link)
     html=html.replace(old_link,new_link)
-    html=html.replace("</body>","<script>\n"+code_for(entry)+"\n</script>\n</body>")
+    js=code_for(entry)
+    if input_html=="index.html":
+        # Original modular engine first, new presentation adapter afterward.
+        adapter=(root/"src/workbench-v3-entry.js").read_text(encoding="utf-8")
+        prefix='import "./app.js";'
+        if not adapter.startswith(prefix):raise RuntimeError("unexpected workbench module")
+        js+="\n"+adapter[len(prefix):]
+    html=html.replace("</body>","<script>\n"+js+"\n</script>\n</body>")
     result=destination/out_name
     result.write_text(html,encoding="utf-8")
     return result
 
-studio=build("index.html",["styles.css","experience-rebuild.css"],"src/app.js",
+studio=build("index.html",["styles.css","experience-rebuild.css","workbench-v2.css","workbench-v3.css"],"src/app.js",
  "Ventilator_Interactive_Review.html",'href="./learn.html"','href="./Boyacto_Independent_Learning.html"')
 boyacto=build("learn.html",["learning-room.css"],"src/learning-room.js",
  "Boyacto_Independent_Learning.html",'href="./index.html"','href="./Ventilator_Interactive_Review.html"')
