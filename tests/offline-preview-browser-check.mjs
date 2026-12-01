@@ -9,7 +9,12 @@ try{
  const p=await browser.newPage({viewport:{width:1280,height:800}});
  const errors=[];p.on("pageerror",err=>errors.push(err.message));
  await p.goto(url,{waitUntil:"load"});
- await p.waitForFunction(()=>document.getElementById("learning-progress-status")?.textContent?.includes("CORE:"));
+ await p.waitForFunction(()=>document.getElementById("learning-progress-status")?.textContent?.includes("CORE:"),null,{timeout:5000}).catch(async err=>{
+  const data=await p.evaluate(()=>({title:document.title,readyState:document.readyState,
+    scripts:[...document.scripts].map(el=>el.src||"inline"),bodyClass:document.body?.className,
+    status:document.getElementById("learning-progress-status")?.textContent,hasSettings:document.querySelectorAll("#settings .setting").length}));
+  throw new Error("Offline boot failed: "+err.message+" / pageerrors="+JSON.stringify(errors)+" / state="+JSON.stringify(data));
+ });
  assert.equal(await p.locator("#monitor .readout").count(),7,"offline monitoring");
  assert.equal(await p.locator("#settings .setting").count(),7,"offline settings");
  assert.equal(await p.locator("#lab-start").count(),1,"offline LAB");
