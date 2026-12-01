@@ -44,7 +44,8 @@ jobs:
   browser:
     needs: scope
     if: needs.scope.outputs.tier != 'docs'
-    runs-on: ubuntu-latest
+    # Ubuntu 26.04 rollout breaks pinned Playwright 1.55 browser installation.
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
@@ -60,12 +61,21 @@ jobs:
           python3 -m http.server 8077 --bind 127.0.0.1 &
           SERVER_PID=$!
           trap 'kill $SERVER_PID || true' EXIT
+          # Legacy UI browser regressions run on preserved original markup.
+          cp index.html /tmp/ventilator-v3-index.html
+          cp tests/fixtures/legacy-v060-index.html index.html
           node tests/browser-check.mjs
           node tests/lab-browser-check.mjs
           node tests/lab-guided-browser-check.mjs
           node tests/study-focus-browser-check.mjs
           node tests/learning-path-browser-check.mjs
           node tests/learning-room-browser-check.mjs
+          node tests/experience-rebuild-browser-check.mjs
+          # New active UI is tested separately so old shell assumptions cannot mask regressions.
+          cp /tmp/ventilator-v3-index.html index.html
+          node tests/workbench-v3-browser-check.mjs
+          python3 scripts/build-standalone-preview.py . artifacts/offline-review
+          node tests/offline-preview-browser-check.mjs
       - name: Upload screenshots
         if: always()
         uses: actions/upload-artifact@v4
@@ -83,11 +93,15 @@ jobs:
       - name: Stage public-safe static web files only
         run: |
           mkdir -p dist/src
-          cp index.html styles.css learn.html learning-room.css dist/
-          cp src/app.js src/sim-model.js src/waveform-model.js src/waveform-compare.js src/lab-engine.js src/lab-lessons.js src/setting-editor.js src/education-content.js src/release-notes.js src/waveform-inspector.js src/preclinical-cases.js src/case-clinical-data.js src/case-actions.js src/case-engine.js src/case-quality.js src/device-learning.js src/student-learning.js src/core-quiz.js src/learning-room.js src/learning-room-state.js dist/src/
+          cp index.html styles.css experience-rebuild.css workbench-v2.css workbench-v3.css learn.html learning-room.css dist/
+          cp src/workbench-v3-entry.js src/app.js src/sim-model.js src/waveform-model.js src/waveform-compare.js src/lab-engine.js src/lab-lessons.js src/setting-editor.js src/education-content.js src/release-notes.js src/waveform-inspector.js src/preclinical-cases.js src/case-clinical-data.js src/case-actions.js src/case-engine.js src/case-quality.js src/device-learning.js src/student-learning.js src/core-quiz.js src/learning-room.js src/learning-room-state.js dist/src/
           touch dist/.nojekyll
           test -s dist/index.html
           test -s dist/styles.css
+          test -s dist/experience-rebuild.css
+          test -s dist/workbench-v2.css
+          test -s dist/workbench-v3.css
+          test -s dist/src/workbench-v3-entry.js
           test -s dist/learn.html
           test -s dist/learning-room.css
           test -s dist/src/learning-room.js
@@ -127,9 +141,16 @@ jobs:
           python3 -m http.server 8091 --bind 127.0.0.1 --directory dist >/tmp/ventilator-v060-http.log 2>&1 &
           SERVER_PID=$!
           trap 'kill $SERVER_PID || true' EXIT
-          for path in index.html learn.html styles.css learning-room.css src/app.js src/learning-room.js src/lab-lessons.js src/core-quiz.js src/preclinical-cases.js; do
+          for path in index.html learn.html styles.css experience-rebuild.css workbench-v2.css workbench-v3.css learning-room.css src/workbench-v3-entry.js src/app.js src/learning-room.js src/lab-lessons.js src/core-quiz.js src/preclinical-cases.js; do
             curl --fail --silent --show-error --retry 5 --retry-delay 1 --retry-connrefused "http://127.0.0.1:8091/$path" -o /dev/null
           done
+      - name: Build directly openable offline review
+        run: python3 scripts/build-standalone-preview.py dist offline-review
+      - uses: actions/upload-artifact@v4
+        with:
+          name: offline-interactive-review
+          path: offline-review/
+          if-no-files-found: error
       - uses: actions/upload-artifact@v4
         with:
           name: pb980-web-only
