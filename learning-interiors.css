@@ -395,3 +395,11 @@ body.workbench-v3.wb4-interiors #learning-panel .alarm-term-card{border-radius:1
 @media(prefers-reduced-motion:reduce){
   body.workbench-v3.wb4-interiors #learning-panel *{transition:none!important;animation:none!important}
 }
+
+/* The compact step header already names the lesson. Retain original headings for accessibility without duplicate visual titles. */
+body.workbench-v3.wb4-interiors #learning-panel #core-labs>#core-lab-heading,
+body.workbench-v3.wb4-interiors #learning-panel #learning-review>#learning-review-heading{
+ position:absolute!important;width:1px!important;height:1px!important;padding:0!important;
+ margin:-1px!important;overflow:hidden!important;clip-path:inset(50%)!important;white-space:nowrap!important;
+}
+body.workbench-v3.wb4-interiors #learning-panel #core-labs>p:first-of-type{display:none!important}

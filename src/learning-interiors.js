@@ -2,7 +2,6 @@ import './workbench-v3-entry.js';
 
 /* UI-only decoration for existing workbench learning content.
  * Never edits source question data, answer/session state, device settings or labs. */
-import './workbench-v3-entry.js';
 
 (function(){
   'use strict';
@@ -63,7 +62,6 @@ import './workbench-v3-entry.js';
       const details=make('details','wb4-case-goals');
       details.append(make('summary',null,'학습 목표 '+objectives.children.length+'개 살펴보기'));
       objectives.replaceWith(details);details.append(objectives);
-      if(document.body.dataset.wb3Level==='detail')details.open=true;
     }
   }
   const labStages=[['01','예상'],['02','관찰'],['03','해석'],['04','정리']];

@@ -56,7 +56,11 @@ try{
    assert.ok(c1&&c2&&Math.abs(c1.y-c2.y)<4&&c2.x>c1.x+100,"two-column CASE picker at 1366px");
   }
   await p.waitForFunction(()=>document.querySelectorAll("#case-content .case-card .wb4-case-goals").length===4);
-  assert.equal(await p.locator("#case-content .wb4-case-goals[open]").count(),4,"detail initially expands learning objectives");
+  assert.equal(await p.locator("#case-content .wb4-case-goals[open]").count(),0,"CASE objectives compact even in detail mode");
+  await p.locator("#case-content .wb4-case-goals>summary").first().click();
+  assert.equal(await p.locator("#case-content .wb4-case-goals[open]").count(),1,"CASE objectives can be expanded");
+  await p.locator("#case-content .wb4-case-goals>summary").first().click();
+  assert.equal(await p.locator("#case-content .wb4-case-goals[open]").count(),0,"CASE objectives can be collapsed");
   if(width===1366)await p.screenshot({path:"artifacts/browser/learning-interiors-case-1366.png"});
   await p.locator("#case-content .case-card .case-primary").first().click();
   assert.equal(await p.locator("#case-content .case-question").isVisible(),true);
