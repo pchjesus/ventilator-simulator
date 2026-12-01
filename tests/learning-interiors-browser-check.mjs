@@ -35,6 +35,12 @@ try{
   await jump("quiz");
   await p.locator("#core-quiz-root .wb4-pane-lead").waitFor();
   await p.locator("#core-quiz-root .core-quiz-primary").first().click();
+  const expectView=async(name)=>{
+   assert.equal(await p.locator("body").getAttribute("data-lesson-view"),name,"lesson view "+width);
+   assert.equal(await p.locator('.learning-quick-nav [aria-current="step"]').getAttribute("data-learning-jump"),name,"active lesson "+width);
+   assert.equal((await p.locator("#wb3-learning-title").textContent()).trim(),(await p.locator('.learning-quick-nav [data-learning-jump="'+name+'"]').textContent()).trim(),"lesson heading "+width);
+  };
+  await expectView("quiz");
   await p.waitForFunction(()=>document.querySelector(".core-quiz-answer[data-wb4-ready]")!==null);
   assert.ok(await p.locator(".core-quiz-answer[aria-label^='A.']").count()>0,"accessible quiz option label");
   await p.locator(".core-quiz-answer").first().click();
@@ -43,7 +49,25 @@ try{
   await p.locator(".wb4-quiz-explanations>summary").click();
   assert.equal(await p.locator(".core-quiz-explanations").isVisible(),true,"detail opens");
   await p.locator(".core-quiz-next").click();
+  await expectView("quiz");
   assert.equal(await p.locator(".core-quiz-progress").count(),1,"quiz next preserves flow");
+  if(width===1366){
+   for(let i=1;i<10;i++){
+    await p.locator(".core-quiz-answer").first().click();
+    await p.locator(".core-quiz-next").click();
+    await expectView("quiz");
+   }
+   assert.equal(await p.locator(".core-quiz-score").isVisible(),true);
+   await p.locator('[data-wb-lesson-target="lab"]').click();
+   await expectView("lab");
+   await jump("quiz");
+   await p.locator('[data-wb-lesson-target="case"]').click();
+   await expectView("case");
+   await jump("quiz");
+   await p.locator('[data-wb-lesson-target="quiz"]').click();
+   await expectView("quiz");
+   assert.equal(await p.locator(".core-quiz-answer").first().isEnabled(),true);
+  }
   await p.locator('[data-wb3-level="detail"]').click();
   await jump("lab");
   await p.locator("#lab-start").click();

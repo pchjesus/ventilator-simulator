@@ -1479,9 +1479,10 @@ function returnToCoreQuiz(){
  const focus=root.querySelector(".core-quiz-next, .core-quiz-answer:not(:disabled), .core-quiz-primary");
  (focus||root).focus();
 }
-function quizButton(label,handler,css=""){
+function quizButton(label,handler,css="",lessonView=null){
  const button=makeElement("button",css,label);
  button.type="button";
+ if(lessonView)button.dataset.wbLessonTarget=lessonView;
  button.addEventListener("click",handler);
  return button;
 }
@@ -1560,14 +1561,14 @@ function renderCoreQuiz(){
          const choice=question.options.find(o=>o.id===answer.choiceId);
          entry.append(makeElement("p",null,choice?.misconception||"핵심 개념을 다시 확인해."));
        }
-       entry.append(quizButton(lesson.title+" 카드 복습",()=>openCoreConcept(id),"core-quiz-secondary"));
+       entry.append(quizButton(lesson.title+" 카드 복습",()=>openCoreConcept(id),"core-quiz-secondary","concepts"));
        review.append(entry);
      }
      root.append(review);
-   }else root.append(quizButton("6개 핵심 개념 다시 읽기",()=>openCoreConcept("peep"),"core-quiz-secondary"));
-   root.append(quizButton("선택 파형 LAB으로 이동 →",()=>{navigateLearning("lab");},"core-quiz-secondary"));
-   root.append(quizButton("CASE 01~04에 적용하기 →",()=>{renderCase();showSideTab("case");caseTab.focus();},"core-quiz-primary"));
-   root.append(quizButton("학습 확인 다시 풀기",()=>{coreQuizState=startCoreQuiz();renderCoreQuiz();root.querySelector(".core-quiz-answer")?.focus();},"core-quiz-secondary"));
+   }else root.append(quizButton("6개 핵심 개념 다시 읽기",()=>openCoreConcept("peep"),"core-quiz-secondary","concepts"));
+   root.append(quizButton("선택 파형 LAB으로 이동 →",()=>{navigateLearning("lab");},"core-quiz-secondary","lab"));
+   root.append(quizButton("CASE 01~04에 적용하기 →",()=>{renderCase();showSideTab("case");caseTab.focus();},"core-quiz-primary","case"));
+   root.append(quizButton("학습 확인 다시 풀기",()=>{coreQuizState=startCoreQuiz();renderCoreQuiz();root.querySelector(".core-quiz-answer")?.focus();},"core-quiz-secondary","quiz"));
    const preview=makeElement("details","core-quiz-instructor");
    preview.append(makeElement("summary",null,"교수자·개발자 검토 미리보기 · 정답 공개"));
    preview.append(makeElement("p","case-review-warning","정답·학습목표·오개념을 모두 공개하는 인증 없는 미리보기야. 임상 전문가 미감수 · 승인 없음 · 문항 버전 "+CORE_QUIZ_VERSION));
@@ -1623,7 +1624,7 @@ function renderCoreQuiz(){
    feedback.append(notes);
    quizSources(feedback,question.sourceIds);
    root.append(feedback);
-   root.append(quizButton("관련 핵심 카드 복습",()=>openCoreConcept(question.conceptId),"core-quiz-secondary"));
+   root.append(quizButton("관련 핵심 카드 복습",()=>openCoreConcept(question.conceptId),"core-quiz-secondary","concepts"));
    root.append(quizButton(coreQuizState.index===CORE_QUESTIONS.length-1?"결과·오개념 복습 보기":"다음 문항 →",()=>{
      coreQuizState=advanceCoreQuiz(coreQuizState);renderCoreQuiz();
      (root.querySelector(".core-quiz-answer")||root.querySelector(".core-quiz-primary"))?.focus();

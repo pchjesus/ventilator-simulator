@@ -8,6 +8,9 @@ import "./app.js";
  function applyLessonView(view){
   if(!types.has(view))return;
   root.dataset.lessonView=view;
+  const title=document.getElementById('wb3-learning-title');
+  const link=document.querySelector('.learning-quick-nav [data-learning-jump="'+view+'"]');
+  if(title&&link)title.textContent=link.textContent.trim();
   document.querySelectorAll('[data-learning-jump]').forEach(a=>{
    const active=a.dataset.learningJump===view;
    a.dataset.wbActive=String(active);
@@ -21,10 +24,11 @@ import "./app.js";
   if(jump&&types.has(jump.dataset.learningJump))applyLessonView(jump.dataset.learningJump);
   const review=e.target.closest('[data-review-target]');
   if(review&&types.has(review.dataset.reviewTarget))applyLessonView(review.dataset.reviewTarget);
-  if(e.target.closest('.core-quiz-secondary'))applyLessonView('concepts');
+  const quizRoute=e.target.closest('[data-wb-lesson-target]');
+  if(quizRoute)applyLessonView(quizRoute.dataset.wbLessonTarget);
   if(e.target.closest('.core-return-button'))applyLessonView('quiz');
   if(e.target.closest('#lab-start'))applyLessonView('lab');
-  if(e.target.closest('#tab-case,.core-quiz-primary,.learning-next-actions button[data-review-target="case"]'))applyLessonView('case');
+  if(e.target.closest('#tab-case,.learning-next-actions button[data-review-target="case"]'))applyLessonView('case');
  },true);
  // Visual anchor navigation may open a concept without going via the quick nav.
  // This handler operates on visual state only and does not touch any lesson data.
