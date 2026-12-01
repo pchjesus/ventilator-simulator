@@ -58,12 +58,16 @@ def build(input_html,style_paths,entry,out_name,old_link,new_link):
         prefix='import "./app.js";'
         if not adapter.startswith(prefix):raise RuntimeError("unexpected workbench module")
         js+="\n"+adapter[len(prefix):]
+        addon=(root/"src/learning-interiors.js").read_text(encoding="utf-8")
+        addon_prefix="import './workbench-v3-entry.js';"
+        if not addon.startswith(addon_prefix):raise RuntimeError("unexpected learning interiors import contract")
+        js+="\n"+addon[len(addon_prefix):]
     html=html.replace("</body>","<script>\n"+js+"\n</script>\n</body>")
     result=destination/out_name
     result.write_text(html,encoding="utf-8")
     return result
 
-studio=build("index.html",["styles.css","experience-rebuild.css","workbench-v2.css","workbench-v3.css"],"src/app.js",
+studio=build("index.html",["styles.css","experience-rebuild.css","workbench-v2.css","workbench-v3.css","learning-interiors.css"],"src/app.js",
  "Ventilator_Interactive_Review.html",'href="./learn.html"','href="./Boyacto_Independent_Learning.html"')
 boyacto=build("learn.html",["learning-room.css"],"src/learning-room.js",
  "Boyacto_Independent_Learning.html",'href="./index.html"','href="./Ventilator_Interactive_Review.html"')
