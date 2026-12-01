@@ -1,0 +1,290 @@
+/* V3 task-first nursing student workbench. Presentation-only; original data,
+   canonical device, lab, CORE and CASE handlers remain in their own JS bundle. */
+:root{--v3-ink:#173d48;--v3-sea:#14596a;--v3-mint:#8ae1c8;--v3-stroke:#d1e1e5;--v3-bg:#edf4f5;--v3-ease:cubic-bezier(.2,.8,.2,1)}
+body.workbench-v2.workbench-v3{background:var(--v3-bg)!important;color:#173945!important}
+body.workbench-v3 .experience-command,body.workbench-v3 .study-area-note,body.workbench-v3 #clinical-device-toggle,body.workbench-v3 .workbench-options,body.workbench-v3 .footer{display:none!important}
+body.workbench-v3 .site-header{z-index:30!important;background:#fff!important;border-bottom:1px solid #d8e4e7!important;box-shadow:0 2px 14px #24454c0a!important}
+body.workbench-v3 .site-header .studio-brand{flex:0 1 auto!important;min-width:0}
+body.workbench-v3 .site-header .studio-brand-mark{background:var(--v3-ink)!important;color:#e8fcf7!important;box-shadow:none!important}
+body.workbench-v3 .site-header .eyebrow{font-weight:760!important;color:#527b81!important;letter-spacing:.085em!important}
+body.workbench-v3 .site-header h1{color:#123741!important;white-space:nowrap}
+body.workbench-v3 .site-header h1 small{color:#67838a!important;font-size:11px!important}
+.wb3-level{display:flex;align-items:center;gap:7px;flex:0 0 auto;margin-left:auto}
+.wb3-level-label{font-size:11px;font-weight:850;letter-spacing:.04em;color:#627d84;margin-right:4px;white-space:nowrap}
+.wb3-level-pair{display:flex;align-items:center;gap:3px;padding:3px;background:#eaf2f3;border:1px solid #d7e5e7;border-radius:10px}
+.wb3-level button{appearance:none;cursor:pointer;font:inherit;font-weight:790;min-width:78px;padding:8px 12px;min-height:38px;border:1px solid transparent;border-radius:7px;background:transparent;color:#46656d;transition:background .18s var(--v3-ease),color .18s var(--v3-ease),box-shadow .18s}
+.wb3-level button small{display:block;font-size:9px;font-weight:630;line-height:1.2;opacity:.82}
+.wb3-level button[aria-pressed="true"]{background:var(--v3-ink);color:#fff;box-shadow:0 3px 10px #18455524}
+.wb3-head-controls{display:flex;align-items:center;gap:9px;flex:0 0 auto;min-width:0}
+.wb3-layout{position:relative;z-index:46}
+.wb3-layout>summary{list-style:none;display:flex;align-items:center;gap:8px;min-height:40px;padding:8px 13px;border:1px solid #d1e0e4;border-radius:9px;color:#28515c;background:#fff;font-size:12px;font-weight:810;cursor:pointer;white-space:nowrap;user-select:none}
+.wb3-layout>summary::-webkit-details-marker{display:none}
+.wb3-layout>summary::after{content:'⌄';font-size:15px;line-height:1;color:#6d8b91}
+.wb3-layout[open]>summary{border-color:#63b9ab;background:#eaf8f3}
+.wb3-layout-menu{position:absolute;right:0;top:calc(100% + 8px);width:270px;max-width:calc(100vw - 22px);padding:14px;background:#fff;border:1px solid #c9dfe0;border-radius:12px;box-shadow:0 22px 50px #173b4d2a}
+.wb3-layout-menu>strong{display:block;font-size:13px;margin-bottom:3px;color:#163e4c}
+.wb3-layout-menu>p{font-size:11px;line-height:1.55;margin:0 0 8px;color:#66858c}
+.wb3-layout-menu button{width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:41px;text-align:left;padding:8px 11px;margin:4px 0;border-radius:8px;border:1px solid #d7e6e8;background:#f8fbfb;color:#254c58;font-size:12px;font-weight:710;cursor:pointer}
+.wb3-layout-menu button[aria-pressed="true"]{background:#e1f4ef;border-color:#8bcbbc;color:#125747}
+.wb3-layout-menu button>small{font-size:10px;opacity:.75}
+.wb3-layout-menu .wb3-layout-only{border-top:1px solid #e0eded;margin-top:9px;padding-top:10px}
+.wb3-layout-menu .wb3-layout-only button{font-weight:700}
+body.workbench-v3 #mobile-tools{position:relative!important;flex:0 0 auto;z-index:42;order:5;min-width:0}
+body.workbench-v3 #mobile-tools>summary{display:flex!important;align-items:center!important;justify-content:center!important;cursor:pointer!important;list-style:none!important;background:#fff!important;border:1px solid #d1e0e4!important;color:#28515c!important;border-radius:9px!important;min-height:40px!important;padding:8px 12px!important;font-size:12px!important;font-weight:780!important;white-space:nowrap!important;width:auto!important}
+body.workbench-v3 #mobile-tools>summary::-webkit-details-marker{display:none}
+body.workbench-v3 #mobile-tools>summary span{margin-left:6px}
+body.workbench-v3 #mobile-tools .header-actions{display:flex!important;position:absolute!important;top:calc(100% + 8px)!important;right:0!important;left:auto!important;min-width:218px!important;width:240px!important;max-width:calc(100vw - 20px)!important;min-height:0!important;max-height:calc(100dvh - 80px);overflow-y:auto!important;align-items:stretch!important;flex-direction:column!important;gap:5px!important;background:#fff!important;border:1px solid #cedfe2!important;border-radius:12px!important;padding:9px!important;box-shadow:0 18px 45px #163c492d!important}
+body.workbench-v3 #mobile-tools:not([open]) .header-actions{display:none!important}
+body.workbench-v3 #mobile-tools .header-actions>*{display:flex!important;align-items:center!important;justify-content:flex-start!important;min-height:38px!important;width:100%!important;flex:0 0 auto!important;padding:9px 12px!important;border-radius:7px!important;text-align:left!important;font-size:12px!important;box-sizing:border-box!important;white-space:normal!important}
+.wb3-mobile-switch{display:none;align-items:center;justify-content:center;gap:6px;min-height:39px;padding:8px 10px;font-size:12px;font-weight:830;background:var(--v3-ink);border:1px solid var(--v3-ink);color:#fff;border-radius:8px;cursor:pointer;white-space:nowrap}
+.wb3-mobile-switch:focus-visible,.wb3-level button:focus-visible,.wb3-layout button:focus-visible,.wb3-more button:focus-visible{outline:3px solid #22a99e;outline-offset:2px}
+/* Content cards live in self-contained scroll panes, never under floating page tabs. */
+@media(min-width:1101px){
+ html:has(body.workbench-v3){height:100%;overflow:hidden}
+ body.workbench-v2.workbench-v3{height:100dvh!important;min-height:610px!important;overflow:hidden!important;padding:0!important;margin:0!important;display:flex!important;flex-direction:column!important;gap:0!important}
+ body.workbench-v3 .site-header{flex:0 0 64px!important;width:100%!important;max-width:none!important;margin:0!important;padding:7px clamp(12px,1.55vw,27px)!important;gap:12px!important;min-height:0!important}
+ body.workbench-v3 .workspace,body.workbench-v3 .workspace[style],body.workbench-v3[data-study-area] .workspace,body.workbench-v3[data-presentation] .workspace{
+  display:grid!important;flex:1 1 auto!important;min-height:0!important;height:auto!important;overflow:hidden!important;align-items:stretch!important;gap:12px!important;width:calc(100% - 24px)!important;max-width:1700px!important;margin:11px auto 11px!important;padding:0!important;grid-template-columns:minmax(0,1.72fr) minmax(350px,1fr)!important;
+ }
+ body.workbench-v3[data-wb3-layout="device"] .workspace{grid-template-columns:minmax(0,1.97fr) minmax(320px,.85fr)!important}
+ body.workbench-v3[data-wb3-layout="study"] .workspace{grid-template-columns:minmax(0,1.28fr) minmax(410px,1.18fr)!important}
+ body.workbench-v3[data-wb3-layout="study-only"] .workspace{grid-template-columns:minmax(0,1fr)!important}
+ body.workbench-v3[data-wb3-layout="study-only"] .workspace #device-panel{display:none!important}
+ body.workbench-v3 .workspace #device-panel,body.workbench-v3[data-study-area] .workspace #device-panel{display:block!important;grid-column:auto!important;position:relative!important;top:auto!important;height:100%!important;max-height:none!important;width:100%!important;min-width:0!important;margin:0!important;padding:10px!important;border-radius:13px!important;overflow-y:auto!important;overflow-x:hidden!important}
+ body.workbench-v3 .workspace #learning-panel,body.workbench-v3[data-study-area] .workspace #learning-panel{display:flex!important;grid-column:auto!important;height:100%!important;min-height:0!important;width:100%!important;margin:0!important;overflow:hidden!important;border-radius:13px!important}
+}
+/* Remove purely decorative hardware chrome, preserve all functioning controls. */
+body.workbench-v3 #device-panel .bezel-brand,body.workbench-v3 #device-panel .menu-ribbon{display:none!important}
+body.workbench-v3 #device-panel{background:#183846!important;border:1px solid #163744!important;box-shadow:0 7px 22px #1c424e17!important}
+body.workbench-v3 #device-panel .device-display{background:#0d2936!important;border:1px solid #3a5865!important;border-radius:9px!important;overflow:hidden!important}
+body.workbench-v3 #device-panel .monitor-caption{display:flex!important;align-items:center;justify-content:space-between;gap:7px;font-weight:780!important;letter-spacing:.04em!important;padding:6px 9px!important;min-height:28px!important}
+body.workbench-v3 .wb3-monitor-expand{color:#bedce2;background:transparent;border:1px solid #466979;border-radius:6px;cursor:pointer;min-height:23px;padding:3px 8px;font-size:10px;font-weight:680}
+body.workbench-v3 .wb3-monitor-expand:hover{background:#254b5b}
+body.workbench-v3 #device-panel .monitor-data{grid-template-columns:0 minmax(0,1fr)!important;gap:0!important}
+body.workbench-v3 #device-panel .breath-example{display:none!important}
+body.workbench-v3 #device-panel .monitor{gap:5px!important;grid-template-columns:repeat(7,minmax(0,1fr))!important}
+body.workbench-v3[data-wb3-level="basic"][data-wb3-all-monitors="false"] #device-panel .monitor .readout:nth-child(2),body.workbench-v3[data-wb3-level="basic"][data-wb3-all-monitors="false"] #device-panel .monitor .readout:nth-child(4),body.workbench-v3[data-wb3-level="basic"][data-wb3-all-monitors="false"] #device-panel .monitor .readout:nth-child(7){display:none!important}
+body.workbench-v3[data-wb3-level="basic"][data-wb3-all-monitors="false"] #device-panel .monitor{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+body.workbench-v3 #device-panel .readout{border:1px solid #496f7c!important;background:#23495a!important;border-radius:7px!important;min-height:54px!important;padding:5px 2px!important}
+body.workbench-v3 #device-panel .readout .label{color:#b7d6de!important;font-size:10px!important}
+body.workbench-v3 #device-panel .readout strong{color:#f7fffe!important;font-size:clamp(16px,1.6vw,22px)!important;font-weight:830!important;line-height:1.2!important}
+body.workbench-v3 #device-panel .readout .unit{color:#a9d0d8!important;font-size:9px!important}
+body.workbench-v3 #device-panel .display-main{display:block!important;padding:0!important}
+body.workbench-v3 #device-panel .device-top{display:flex!important;justify-content:space-between!important;min-height:28px!important;padding:5px 8px!important;background:#254657!important}
+body.workbench-v3 #device-panel .waveform-stage{padding:7px!important;min-width:0!important}
+body.workbench-v3 #device-panel .waveform-toolbar{margin:5px 0 3px!important;min-height:32px!important}
+body.workbench-v3 #device-panel .waveform-actions{gap:4px!important;display:flex!important;flex-wrap:wrap!important}
+body.workbench-v3 #device-panel .waveform-actions button{min-height:29px!important;font-size:11px!important;padding:4px 7px!important;white-space:nowrap}
+body.workbench-v3 #device-panel .waveform-legend{font-size:10px!important;padding:4px 2px!important}
+body.workbench-v3 #device-panel .graph-area{padding:3px!important}
+body.workbench-v3 #device-panel .graph-row{grid-template-columns:62px minmax(0,1fr)!important;min-height:0!important;gap:4px!important;margin:0 0 4px!important}
+body.workbench-v3 #device-panel .graph-head{font-size:10px!important;padding:6px 3px!important}
+body.workbench-v3 #device-panel .graph-row svg.waveform-svg{height:clamp(78px,10.3vh,102px)!important;width:100%!important}
+body.workbench-v3 #device-panel .settings-heading{margin:2px 0 5px!important;padding:2px 0!important}
+body.workbench-v3 #device-panel .settings-heading h2{font-size:12px!important;letter-spacing:.03em!important;color:#ecf8fc!important}
+body.workbench-v3 #device-panel .settings-heading h2 small{display:none!important}
+body.workbench-v3 #device-panel .control-switch{margin:4px 0 6px!important;gap:5px!important}
+body.workbench-v3 #device-panel .control-switch button{font-size:10px!important;min-height:30px!important;padding:5px 7px!important}
+body.workbench-v3 #device-panel .control-instructions{margin:3px 0 5px!important;font-size:10px!important;line-height:1.35!important}
+body.workbench-v3 #device-panel .settings-grid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:6px!important}
+body.workbench-v3 #device-panel .settings-grid .setting{position:relative;min-width:0!important;min-height:66px!important;padding:6px 8px!important;border-radius:7px!important;border:1px solid #456b7b!important;background:#21485a!important;box-shadow:none!important}
+body.workbench-v3 #device-panel .setting-select{min-width:0!important;width:100%!important;min-height:45px!important}
+body.workbench-v3 #device-panel .setting-name{color:#cee5e9!important;font-size:11px!important}
+body.workbench-v3 #device-panel .setting-value{color:#fff!important;font-size:23px!important;line-height:1.15!important}
+body.workbench-v3 #device-panel .setting-unit{font-size:10px!important;color:#a8cfd7!important}
+body.workbench-v3 #device-panel .setting-tier{display:none!important}
+body.workbench-v3 #device-panel .device-help{width:24px!important;height:24px!important;min-height:24px!important;right:6px!important;top:5px!important;border-radius:6px!important;font-size:11px!important}
+body.workbench-v3 #device-panel .settings-footer,body.workbench-v3 #device-panel .access-icons{display:none!important}
+body.workbench-v3 .wb3-settings-expand{display:block;width:100%;margin:8px 0 0;padding:8px 6px;border:1px dashed #507c8c;background:#1c3f51;color:#d6eef1;border-radius:7px;cursor:pointer;font-size:11px;font-weight:750;min-height:33px}
+body.workbench-v3 .wb3-settings-expand:hover{background:#285368}
+body.workbench-v3[data-wb3-level="detail"] .wb3-settings-expand{display:none!important}
+body.workbench-v3[data-wb3-level="basic"][data-wb3-extra-settings="false"] #device-panel .setting[data-setting-id="ti"],body.workbench-v3[data-wb3-level="basic"][data-wb3-extra-settings="false"] #device-panel .setting[data-setting-id="ps"],body.workbench-v3[data-wb3-level="basic"][data-wb3-extra-settings="false"] #device-panel .setting[data-setting-id="trigger"]{display:none!important}
+body.workbench-v3[data-wb3-level="basic"] #device-panel .setup-panel,body.workbench-v3[data-wb3-level="basic"] #device-panel .control-switch,body.workbench-v3[data-wb3-level="basic"] #device-panel .control-instructions{display:none!important}
+/* A single coherent learning navigation: original tab controls remain mounted for the engine. */
+body.workbench-v3 #learning-panel{background:#fff!important;border:1px solid #d8e6e8!important;box-shadow:0 5px 23px #173e4b10!important}
+body.workbench-v3 #learning-panel>.side-tabs,body.workbench-v3 #learning-panel>.extra-learning{display:none!important}
+body.workbench-v3 #learning-panel .experience-learning-heading{display:flex!important;align-items:center;justify-content:space-between;gap:9px;flex:0 0 auto!important;margin:0!important;padding:11px 14px!important;border-bottom:1px solid #e5eff0!important;min-height:65px!important;max-width:none!important}
+body.workbench-v3 #learning-panel .experience-learning-heading .wb3-heading-text{min-width:0}
+body.workbench-v3 #learning-panel .experience-learning-heading .experience-lesson-index{display:block!important;font-size:9px!important;color:#4d8d89!important;letter-spacing:.14em}
+body.workbench-v3 #learning-panel .experience-learning-heading h2{font-size:17px!important;margin:1px 0!important;line-height:1.25!important;color:#163d48!important;word-break:keep-all}
+body.workbench-v3 #learning-panel .experience-learning-heading p{display:none!important}
+.wb3-more{position:relative;flex:0 0 auto;z-index:5}
+.wb3-more summary{display:flex;align-items:center;justify-content:center;list-style:none;background:#f7fbfb;border:1px solid #d4e3e7;border-radius:7px;padding:7px 10px;font-size:11px;font-weight:770;color:#34636c;cursor:pointer;min-height:34px;white-space:nowrap}
+.wb3-more summary::-webkit-details-marker{display:none}
+.wb3-more[open] summary{background:#eaf7f3;border-color:#84c8bd}
+.wb3-more-menu{position:absolute;right:0;top:calc(100% + 5px);background:white;border:1px solid #cddfe2;border-radius:10px;box-shadow:0 14px 35px #19405124;min-width:168px;padding:7px;z-index:7}
+.wb3-more-menu button{display:block;border:0;border-radius:6px;background:transparent;cursor:pointer;font-size:12px;color:#2b5059;text-align:left;padding:10px;width:100%}
+.wb3-more-menu button:hover{background:#eef7f6}
+body.workbench-v3 #learning-panel .learning-quick-nav{display:grid!important;flex:0 0 auto!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:4px!important;margin:0!important;padding:8px 10px!important;background:#f8fbfb!important;border-bottom:1px solid #e4eeee!important;border-radius:0!important;width:100%!important;min-height:49px!important}
+body.workbench-v3 #learning-panel .learning-quick-nav>span{display:none!important}
+body.workbench-v3 #learning-panel .learning-quick-nav a{display:flex!important;align-items:center;justify-content:center;min-height:34px!important;min-width:0!important;padding:6px 3px!important;border:1px solid transparent!important;border-radius:7px!important;background:transparent!important;color:#59737b!important;font-size:11px!important;font-weight:750!important;line-height:1.1!important;white-space:nowrap!important;text-decoration:none!important;box-shadow:none!important}
+body.workbench-v3 #learning-panel .learning-quick-nav a[data-wb-active="true"]{background:#165463!important;color:#fff!important;border-color:#165463!important;box-shadow:none!important}
+body.workbench-v3 #learning-panel>section[role="tabpanel"]{flex:1 1 auto!important;order:5!important;overflow-y:auto!important;overflow-x:hidden!important;min-height:0!important;height:auto!important;max-height:none!important;scrollbar-width:thin;scrollbar-gutter:stable!important;padding:12px 14px 22px!important;margin:0!important}
+body.workbench-v3 #learning-panel>section[role="tabpanel"][hidden]{display:none!important}
+body.workbench-v3 #learning-panel #learning-progress-status{display:block!important;position:static!important;margin:3px 0 11px!important;font-size:11px!important;padding:9px 11px!important;border-radius:8px!important;line-height:1.3!important}
+body.workbench-v3 #learning-panel .core-concept{margin:0 0 9px!important;border-radius:9px!important;border:1px solid #d9e6e9!important;box-shadow:none!important}
+body.workbench-v3 #learning-panel .core-concept-header{padding:11px 12px!important}
+body.workbench-v3 #learning-panel .core-concept-title strong{font-size:15px!important}
+body.workbench-v3 #learning-panel .core-concept-short{font-size:13px!important;color:#4d707a!important}
+body.workbench-v3 #learning-panel .core-observation{font-size:11px!important;color:#36636f!important}
+body.workbench-v3 #learning-panel .core-concept-body{font-size:13px!important;line-height:1.6!important}
+body.workbench-v3 #learning-panel .workbench-topic-context{margin:3px 0 9px!important}
+body.workbench-v3 #learning-panel .core-quiz,body.workbench-v3 #learning-panel .core-labs,body.workbench-v3 #learning-panel .learning-review{box-shadow:none!important;border:1px solid #d8e6e8!important;padding:14px!important}
+body.workbench-v3 #device-panel .setting-select:hover,body.workbench-v3 #device-panel .setting-select:focus-visible{outline:2px solid #78d9c9;outline-offset:1px}
+@media(min-width:1101px){
+ body.workbench-v3 #device-panel .device-display{display:grid!important;grid-template-columns:minmax(0,1.12fr) minmax(285px,.88fr)!important;grid-template-rows:auto minmax(0,1fr)!important}
+ body.workbench-v3 #device-panel .monitor-wrap{grid-column:1/-1!important;grid-row:1!important;padding:3px 6px 7px!important}
+ body.workbench-v3 #device-panel .display-main{grid-column:1!important;grid-row:2!important;min-width:0!important;min-height:0!important;border-right:1px solid #375869!important}
+ body.workbench-v3 #device-panel .vent-bottom{display:flex!important;flex-direction:column!important;grid-column:2!important;grid-row:2!important;min-width:0!important;min-height:0!important;align-content:start!important;border-top:0!important;padding:5px 5px 7px!important}
+ body.workbench-v3 #device-panel .vent-bottom>.settings-area{min-width:0!important;width:100%!important;padding:6px!important;flex:1 1 auto!important}
+ body.workbench-v3 #device-panel .vent-bottom>.setup-panel{padding:5px 9px!important;min-height:0!important}
+ body.workbench-v3[data-wb3-level="basic"] #device-panel .graph-row svg.waveform-svg{height:clamp(83px,11.8vh,117px)!important}
+ body.workbench-v3 #device-panel .settings-grid .setting{min-height:65px!important}
+}
+@media(min-width:1101px) and (max-height:780px){
+ body.workbench-v3 #device-panel .graph-row svg.waveform-svg{height:clamp(63px,9.7vh,77px)!important}
+ body.workbench-v3 #device-panel .waveform-legend{padding:2px!important}
+ body.workbench-v3 #device-panel .waveform-toolbar{min-height:27px!important}
+ body.workbench-v3 #device-panel .settings-grid .setting{min-height:58px!important;padding:5px 8px!important}
+ body.workbench-v3 #device-panel .setting-value{font-size:21px!important}
+ body.workbench-v3 #learning-panel .experience-learning-heading{min-height:56px!important;padding:8px 13px!important}
+}
+/* Narrow devices: two clearly separate panels, switched without losing study state. */
+@media(max-width:1100px){
+ html:has(body.workbench-v3){height:auto!important;overflow-x:hidden!important;overflow-y:auto!important}
+ body.workbench-v2.workbench-v3{display:block!important;min-height:100dvh!important;height:auto!important;overflow-x:hidden!important;overflow-y:auto!important;margin:0!important;padding:0 0 14px!important}
+ body.workbench-v3 .site-header{display:flex!important;flex-wrap:wrap!important;gap:7px!important;align-items:center!important;justify-content:space-between!important;min-height:0!important;height:auto!important;width:100%!important;padding:9px 12px!important;margin:0!important;position:sticky!important;top:0!important}
+ body.workbench-v3 .site-header .studio-brand{flex:1 1 220px!important;order:0}
+ body.workbench-v3 .wb3-level{order:2;margin:0!important;flex:1 1 auto!important}
+ body.workbench-v3 .wb3-level-label{display:none}
+ body.workbench-v3 .wb3-level-pair{width:100%;max-width:280px}
+ body.workbench-v3 .wb3-level button{flex:1;min-width:0}
+ body.workbench-v3 .wb3-head-controls{order:3}
+ body.workbench-v3 #mobile-tools{order:1!important;margin-left:auto}
+ body.workbench-v3 .wb3-mobile-switch{display:inline-flex}
+ body.workbench-v3 .wb3-layout{display:none}
+ body.workbench-v3 .workspace,body.workbench-v3 .workspace[style],body.workbench-v3[data-study-area] .workspace,body.workbench-v3[data-presentation] .workspace{
+  display:block!important;width:calc(100% - 20px)!important;max-width:900px!important;min-width:0!important;height:auto!important;min-height:0!important;margin:10px auto!important;padding:0!important;overflow:visible!important;grid-template-columns:minmax(0,1fr)!important;
+ }
+ body.workbench-v3 .workspace #learning-panel{display:flex!important;flex-direction:column!important;max-width:none!important;width:100%!important;margin:0!important;min-height:520px!important;height:auto!important;max-height:none!important;overflow:hidden!important}
+ body.workbench-v3 .workspace #device-panel{display:none!important;max-width:none!important;width:100%!important;height:auto!important;max-height:none!important;min-height:0!important;margin:0!important;padding:9px!important;overflow:visible!important;position:relative!important;top:auto!important}
+ body.workbench-v3[data-wb3-mobile-panel="device"] .workspace #device-panel{display:block!important}
+ body.workbench-v3[data-wb3-mobile-panel="device"] .workspace #learning-panel{display:none!important}
+ body.workbench-v3 #learning-panel>section[role="tabpanel"]{height:auto!important;min-height:400px!important;overflow:visible!important;flex:0 0 auto!important}
+ body.workbench-v3 #device-panel .device-display{display:block!important;overflow:visible!important}
+ body.workbench-v3 #device-panel .monitor-wrap{padding:5px!important}
+ body.workbench-v3 #device-panel .display-main{display:block!important}
+ body.workbench-v3 #device-panel .vent-bottom{display:block!important;min-width:0!important;width:100%!important}
+ body.workbench-v3 #device-panel .setup-panel{display:none!important}
+ body.workbench-v3 #device-panel .settings-area{padding:10px!important;width:100%!important;min-width:0!important}
+ body.workbench-v3 #device-panel .settings-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ body.workbench-v3 #device-panel .graph-row svg.waveform-svg{height:clamp(78px,19vw,112px)!important}
+ body.workbench-v3 #device-panel .device-top{min-height:30px!important}
+ body.workbench-v3 #mobile-learning-back{display:flex!important;align-items:center!important;gap:5px;width:100%;min-height:39px;padding:8px 11px;margin:0 0 8px!important;border:1px solid #537f86;border-radius:7px;background:#265567;color:#fff;font-size:12px;font-weight:800;cursor:pointer}
+ body.workbench-v3 #learning-panel .learning-quick-nav{grid-template-columns:repeat(5,minmax(0,1fr))!important}
+ body.workbench-v3 #learning-panel .experience-learning-heading{min-height:65px!important}
+}
+@media(max-width:560px){
+ body.workbench-v3 .site-header{padding:8px 10px!important;gap:7px!important}
+ body.workbench-v3 .site-header .studio-brand{flex:1 1 190px!important}
+ body.workbench-v3 .site-header h1{font-size:15px!important}
+ body.workbench-v3 .site-header .eyebrow{font-size:8px!important}
+ body.workbench-v3 .site-header .studio-brand-mark{width:35px!important;height:35px!important;flex-basis:35px!important}
+ body.workbench-v3 #mobile-tools>summary{min-height:36px!important;font-size:11px!important;padding:7px!important}
+ body.workbench-v3 .wb3-level{flex:1 1 130px!important}
+ body.workbench-v3 .wb3-level button{min-height:36px!important;padding:4px 8px!important;font-size:11px}
+ body.workbench-v3 .wb3-level button small{font-size:9px}
+ body.workbench-v3 .wb3-mobile-switch{min-height:37px!important;font-size:11px!important;padding:6px 10px!important}
+ body.workbench-v3 #learning-panel .experience-learning-heading{padding:10px 11px!important;min-height:58px!important}
+ body.workbench-v3 #learning-panel .experience-learning-heading h2{font-size:16px!important}
+ body.workbench-v3 #learning-panel .learning-quick-nav{padding:7px!important;gap:3px!important}
+ body.workbench-v3 #learning-panel .learning-quick-nav a{font-size:10px!important;padding:6px 0!important;letter-spacing:-.035em}
+ body.workbench-v3 #learning-panel>section[role="tabpanel"]{padding:9px 10px 18px!important}
+ body.workbench-v3 #device-panel .monitor-data .monitor{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+ body.workbench-v3[data-wb3-level="detail"] #device-panel .monitor-data .monitor,body.workbench-v3[data-wb3-all-monitors="true"] #device-panel .monitor-data .monitor{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+ body.workbench-v3 #device-panel .readout{min-height:55px!important}
+ body.workbench-v3 #device-panel .waveform-actions button{min-height:31px!important;font-size:10px!important;padding:4px 5px!important}
+ body.workbench-v3 #device-panel .graph-row{grid-template-columns:62px minmax(0,1fr)!important}
+ body.workbench-v3 #device-panel .settings-grid .setting{min-height:72px!important}
+}
+@media(prefers-reduced-motion:reduce){body.workbench-v3 *{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+/* Regression fix: legacy readout grid assigned the monitor to a zero-width
+   track. Make the four/seven readouts one explicit full-width grid. */
+body.workbench-v2.workbench-v3 #device-panel .monitor-data{display:block!important;width:100%!important;min-width:0!important}
+body.workbench-v2.workbench-v3 #device-panel .monitor-data #monitor{display:grid!important;grid-column:auto!important;width:100%!important;max-width:none!important;min-width:0!important}
+/* Real panel switching beats older V2 mobile-device visibility selectors. */
+@media(max-width:1100px){
+ body.workbench-v2.workbench-v3[data-wb3-mobile-panel="device"] .workspace #learning-panel{display:none!important}
+ body.workbench-v2.workbench-v3[data-wb3-mobile-panel="device"] .workspace #device-panel{display:block!important}
+ body.workbench-v2.workbench-v3[data-wb3-mobile-panel="learning"] .workspace #learning-panel{display:flex!important}
+ body.workbench-v2.workbench-v3[data-wb3-mobile-panel="learning"] .workspace #device-panel{display:none!important}
+}
+/* Original learning-area entrance animation dimmed mobile equipment to 25%
+   when the old tab was 'learning'. Our new panel switch owns visibility now. */
+body.workbench-v2.workbench-v3 .workspace #device-panel{opacity:1!important;transform:none!important;animation:none!important}
+@media(max-width:1100px){
+ html:has(body.workbench-v3){overflow-x:clip!important;overflow-y:auto!important}
+ body.workbench-v2.workbench-v3{overflow-x:clip!important;overflow-y:visible!important}
+}
+/* Explicit study-only preset outranks old two-column forced visibility. */
+@media(min-width:1101px){
+ body.workbench-v2.workbench-v3[data-wb3-layout="study-only"] .workspace #device-panel{display:none!important}
+ body.workbench-v2.workbench-v3[data-wb3-layout="study-only"] .workspace #learning-panel{display:flex!important}
+ body.workbench-v2.workbench-v3[data-wb3-layout="study-only"] .workspace{grid-template-columns:minmax(0,1fr)!important}
+}
+/* Better information density: the observation remains visible without a third
+   tall row of heading/definition on laptops; expand a concept for the full text. */
+body.workbench-v2.workbench-v3[data-wb3-level="basic"] #learning-panel .workbench-topic-context{display:none!important}
+body.workbench-v3 #learning-panel .wb3-meta-note{display:none!important}
+@media(min-width:1101px){
+ body.workbench-v3 #learning-panel .core-concept-header{display:grid!important;grid-template-columns:minmax(122px,.75fr) minmax(0,1.4fr)!important;align-items:center!important;column-gap:9px!important;row-gap:4px!important;padding:11px 12px!important}
+ body.workbench-v3 #learning-panel .core-concept-header .core-concept-title{grid-column:1!important;grid-row:1!important;min-width:0!important}
+ body.workbench-v3 #learning-panel .core-concept-header .core-concept-short{grid-column:2!important;grid-row:1!important;min-width:0!important}
+ body.workbench-v3 #learning-panel .core-concept-header .core-observation{grid-column:1/-1!important;grid-row:2!important}
+}
+body.workbench-v3 #manual-dialog-body .wb3-manual-guide{margin:0 0 15px;padding:14px 16px;border:1px solid #d5e6e9;background:#f5faf9;border-radius:10px;color:#234955;font-size:13px;line-height:1.65}
+body.workbench-v3 #manual-dialog-body .wb3-manual-guide h3{font-size:16px;margin:0 0 8px;color:#164654}
+body.workbench-v3 #manual-dialog-body .wb3-manual-guide p{margin:6px 0}
+body.workbench-v3 #manual-dialog-body .wb3-manual-guide details{margin:11px 0 0;border-top:1px solid #d3e3e5;padding-top:9px}
+body.workbench-v3 #manual-dialog-body .wb3-manual-guide details>summary{cursor:pointer;font-weight:800}
+body.workbench-v3 #manual-dialog-body .wb3-manual-guide li{margin:6px 0}
+
+
+/* V3.1: one layout owner. Original studyArea, presentation and data-layout
+   are historic engine state; they must not resize the learning workbench. */
+@media (min-width:1101px){
+ body.workbench-v2.workbench-v3[data-wb3-layout="balanced"] .workspace,
+ body.workbench-v2.workbench-v3[data-wb3-layout="balanced"][data-study-area] .workspace,
+ body.workbench-v2.workbench-v3[data-wb3-layout="balanced"][data-presentation] .workspace {
+  grid-template-columns:minmax(0,1.72fr) minmax(350px,1fr)!important;
+ }
+ body.workbench-v2.workbench-v3[data-wb3-layout="device"] .workspace,
+ body.workbench-v2.workbench-v3[data-wb3-layout="device"][data-study-area] .workspace,
+ body.workbench-v2.workbench-v3[data-wb3-layout="device"][data-presentation] .workspace {
+  grid-template-columns:minmax(0,1.97fr) minmax(320px,.85fr)!important;
+ }
+ body.workbench-v2.workbench-v3[data-wb3-layout="study"] .workspace,
+ body.workbench-v2.workbench-v3[data-wb3-layout="study"][data-study-area] .workspace,
+ body.workbench-v2.workbench-v3[data-wb3-layout="study"][data-presentation] .workspace {
+  grid-template-columns:minmax(0,1.28fr) minmax(410px,1.18fr)!important;
+ }
+ body.workbench-v2.workbench-v3[data-wb3-layout="study-only"] .workspace,
+ body.workbench-v2.workbench-v3[data-wb3-layout="study-only"][data-study-area] .workspace,
+ body.workbench-v2.workbench-v3[data-wb3-layout="study-only"][data-presentation] .workspace {
+  grid-template-columns:minmax(0,1fr)!important;
+ }
+ /* Switching CASE/CORE should not pull the companion away from the grid.
+    Only the explicit study-only layout intentionally removes equipment. */
+ body.workbench-v2.workbench-v3:not([data-wb3-layout="study-only"]) .workspace #device-panel,
+ body.workbench-v2.workbench-v3:not([data-wb3-layout="study-only"]) .workspace #learning-panel {
+  max-width:none!important;
+  margin-left:0!important;
+  margin-right:0!important;
+ }
+}
+/* Highlight the active CASE destination just like the four CORE destinations. */
+body.workbench-v2.workbench-v3 #learning-panel .learning-quick-nav a[aria-current="step"]{
+ background:#165463!important;color:#fff!important;border-color:#165463!important;
+}
+/* Avoid tiny, noninteractive heading labels trapping scroll clicks. */
+body.workbench-v3 #learning-panel .learning-quick-nav a{touch-action:manipulation}
