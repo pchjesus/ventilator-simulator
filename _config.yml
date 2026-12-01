@@ -1,0 +1,18 @@
+# GitHub Pages currently publishes from the public repository root.
+# Only student runtime files (index.html, learn.html, CSS and src modules)
+# should appear on the website. Other project files remain in GitHub.
+exclude:
+  - docs
+  - tests
+  - scripts
+  - agents
+  - assets
+  - prototype.html
+  - AGENTS.md
+  - DEVLOG.md
+  - PROJECT_SPEC.md
+  - README.md
+  - TEST_REPORT.md
+  - package.json
+  - package-lock.json
+  - node_modules
