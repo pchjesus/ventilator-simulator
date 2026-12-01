@@ -23,6 +23,9 @@ try{
  assert.equal(await p.locator("#reading-dialog").evaluate(x=>x.open),true,"offline accessible read-only dialog");
  await p.locator("#reading-close").click();
  assert.deepEqual(errors,[],"offline JavaScript runtime errors");
+ // V3 closes the compact tools menu after opening its readout dialog.
+ // The Boyacto navigation remains inside that menu; open it again as a user would.
+ await p.locator("#mobile-tools>summary").click();
  await p.locator(".learning-room-entry").click();
  await p.waitForURL(/Boyacto_Independent_Learning\.html/);
  await p.waitForFunction(()=>document.querySelector(".a-shell [data-action=learn]")!==null);
