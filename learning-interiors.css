@@ -51,7 +51,7 @@ body.workbench-v3.wb4-interiors #learning-panel #learning-progress-status{
 }
 /* 01 Core concepts — true two-column reference cards, not one long accordion column. */
 body.workbench-v3.wb4-interiors #learning-panel #core-learning-content{
-  display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));
   align-items:start;gap:10px;min-width:0;margin:0;padding:0;
   counter-reset:wb4-concept;
 }
@@ -248,7 +248,7 @@ body.workbench-v3.wb4-interiors #learning-panel .lab-bottom-actions{display:grid
 body.workbench-v3.wb4-interiors #learning-panel .lab-bottom-actions button{width:100%;min-width:0}
 /* 04 Clinical CASE — choose visually, then reason step by step without hunting for the question. */
 body.workbench-v3.wb4-interiors #learning-panel #case-content:has(>.case-card){
-  display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,225px),1fr));
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));
   gap:11px;align-items:stretch;
 }
 body.workbench-v3.wb4-interiors #case-content:has(>.case-card)>.case-heading,

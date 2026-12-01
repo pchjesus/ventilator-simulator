@@ -51,6 +51,10 @@ try{
   if(width===1366)await p.screenshot({path:"artifacts/browser/learning-interiors-lab-1366.png"});
   await jump("case");
   assert.equal(await p.locator("#case-content .case-card").count(),4,"CASE count unchanged");
+  if(width===1366){
+   const [c1,c2]=await Promise.all([p.locator("#case-content .case-card").first().boundingBox(),p.locator("#case-content .case-card").nth(1).boundingBox()]);
+   assert.ok(c1&&c2&&Math.abs(c1.y-c2.y)<4&&c2.x>c1.x+100,"two-column CASE picker at 1366px");
+  }
   await p.waitForFunction(()=>document.querySelectorAll("#case-content .case-card .wb4-case-goals").length===4);
   assert.equal(await p.locator("#case-content .wb4-case-goals[open]").count(),4,"detail initially expands learning objectives");
   if(width===1366)await p.screenshot({path:"artifacts/browser/learning-interiors-case-1366.png"});
