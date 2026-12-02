@@ -308,7 +308,9 @@ function updateLearningProgress(){
  const labs=[...labSessions.values()],cases=[...caseSessions.values()];
  const lDone=labs.filter(x=>x.phase==="completed").length;
  const cDone=cases.filter(x=>x.done).length;
- const core=!coreQuizState?"시작 전":coreQuizState.done?"완료":"학습 중";
+ const basic=!coreQuizState?"시작 전":coreQuizState.done?"완료":"학습 중";
+ const advanced=!advancedCoreState?"시작 전":advancedCoreState.done?"완료":"학습 중";
+ const core=document.getElementById("advanced-quiz-root")?"기본 "+basic+" / 심화 "+advanced:basic;
  const lab=!labs.length?"시작 전":lDone===3?"3/3 완료":"완료 "+lDone+"/3 · 진행 "+(labs.length-lDone);
  const ca=!cases.length?"시작 전":cDone===4?"4/4 완료":"완료 "+cDone+"/4 · 진행 "+(cases.length-cDone);
  document.getElementById("learning-progress-status").textContent="CORE: "+core+" · LAB: "+lab+" · CASE: "+ca+" · 개념 열람은 완료로 계산하지 않아.";
@@ -1397,6 +1399,12 @@ function renderWaveLab(){
   review.replaceChildren(makeElement("h4",null,"4단계 · 실습 요약"),makeElement("p",null,lesson.summary),
    makeElement("p",null,"이 LAB은 교육용 생성 파형만 비교하고, 실제 환자 산소화·호흡노력·혈역학 반응 또는 PB980 펌웨어를 예측하지 않아. 임상 전문가 검토 전 자료야."));
   renderLabSources(review,["generator","aarc"]);
+  if(document.getElementById("advanced-quiz-root")){
+   const reflection=makeElement("details","wb5-lab-reflection");
+   const tasks={peep:["기준과 실험 파형의 호기말 기준선 차이를 설명하고, 실제 환자에서 추가 확인할 자료 두 가지를 말해봐.","생성 파형의 기준선 변화와 별개로 실제 환자의 산소화·혈압·호흡 상태를 평가해."],rate:["파형 간격이 짧아질 때 호기 시간과 관련해 무엇을 추가 확인해야 할까?","호기가 충분한지, auto-PEEP 가능성 및 환자 호흡 노력 등을 실제 장비와 환자 자료로 평가해. 이 파형만으로 확정하지 않아."],fio2:["두 파형이 겹쳐도 실제 환자 반응을 평가하려면 어떤 자료가 필요할까?","FiO₂가 생성 파형 계산에 사용되지 않았어. 실제 산소화는 SpO₂ 추세·환자 상태·필요 시 ABGA를 확인해."]};
+   const task=tasks[session.labId];
+   if(task){reflection.append(makeElement("summary",null,"심화 · 관찰 결과에서 임상 자료로"),makeElement("p",null,task[0]));const feedback=makeElement("details","wb5-lab-reflection-answer");feedback.append(makeElement("summary",null,"판단 근거 확인"),makeElement("p",null,task[1]));reflection.append(feedback);review.append(reflection);}
+  }
   const next=makeElement("div","learning-next-actions");
   const concept=quizButton("핵심 개념 복습",()=>{
    navigateLearning("concepts");
@@ -1475,9 +1483,9 @@ function syncCoreQuizPanel(){
  else panel.removeAttribute("tabindex");
 }
 function returnToCoreQuiz(){
- const root=document.getElementById("core-quiz-root");
+ const root=document.body.dataset.wb3Level==="detail"&&document.getElementById("advanced-quiz-root")||document.getElementById("core-quiz-root");
  root.scrollIntoView({block:"nearest",behavior:"auto"});
- const focus=root.querySelector(".core-quiz-next, .core-quiz-answer:not(:disabled), .core-quiz-primary");
+ const focus=root.querySelector(".core-quiz-next, .wb5-advanced-next, .core-quiz-answer:not(:disabled), .core-quiz-primary");
  (focus||root).focus();
 }
 function quizButton(label,handler,css="",lessonView=null){
@@ -1519,7 +1527,7 @@ function renderCoreQuiz(){
  updateLearningProgress();
  const root=document.getElementById("core-quiz-root");
  syncCoreQuizPanel();
- document.querySelectorAll(".core-return-button").forEach(button=>button.hidden=!coreQuizState);
+ syncCoreReturnButtons();
  root.replaceChildren();
  root.append(makeElement("h3","core-quiz-heading","핵심 개념 학습 확인"));
  root.append(makeElement("p","core-quiz-scope","10문항 · 스스로 점검하는 형성평가 · 정답률은 임상 역량을 인증하지 않아. 답안은 이 페이지 메모리에만 남으며 새로고침 시 사라져."));
@@ -1635,9 +1643,14 @@ function renderCoreQuiz(){
 
 /* V3.3: independent advanced assessment; old fixture and Boyacto have no root. */
 let advancedCoreState=null;
+function syncCoreReturnButtons(){
+ const detail=document.body.dataset.wb3Level==="detail"&&Boolean(document.getElementById("advanced-quiz-root"));
+ document.querySelectorAll(".core-return-button").forEach(button=>{button.hidden=detail?!advancedCoreState:!coreQuizState;button.textContent=detail?"심화 형성평가로 돌아가기 →":"학습 확인으로 돌아가기 →";});
+}
+document.addEventListener("wb3-level-change",syncCoreReturnButtons);
 function renderAdvancedCore(){
  const root=document.getElementById("advanced-quiz-root");if(!root)return;
- root.replaceChildren();
+ updateLearningProgress();syncCoreReturnButtons();root.replaceChildren();
  root.append(makeElement("h3","wb5-advanced-title","심화 형성평가"),makeElement("p","core-quiz-scope","6문항 · 상황 해석과 판단 근거 · 가상 상황 · 전문가 감수 전"));
  const button=(label,handler,css="core-quiz-primary")=>quizButton(label,handler,css);
  if(!advancedCoreState){

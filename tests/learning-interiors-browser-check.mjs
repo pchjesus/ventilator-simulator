@@ -85,6 +85,8 @@ try{
   assert.equal(await p.locator("#advanced-quiz-root .core-quiz-question").textContent(),advancedQuestion);
   assert.equal(await p.locator(".wb5-advanced-answer").first().isDisabled(),true);
   assert.equal(await p.locator("#advanced-quiz-root .core-quiz-feedback").isVisible(),true);
+  assert.match(await p.locator("#learning-progress-status").textContent(),/심화 학습 중/);
+  const flat=await p.locator(".wb5-advanced-next").evaluate(el=>({background:getComputedStyle(el).backgroundImage,shadow:getComputedStyle(el).boxShadow}));assert.equal(flat.background,"none");assert.equal(flat.shadow,"none");
   if(width===1366){await p.screenshot({path:"artifacts/browser/learning-interiors-advanced-1366.png"});for(let i=1;i<6;i++){await p.locator(".wb5-advanced-next").click();await p.locator(".wb5-advanced-answer").first().click();}await p.locator(".wb5-advanced-next").click();assert.equal(await p.locator("#advanced-quiz-root .core-quiz-score").isVisible(),true);}
   await jump("lab");
   await p.locator("#lab-start").click();

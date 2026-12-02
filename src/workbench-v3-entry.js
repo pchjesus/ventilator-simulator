@@ -71,6 +71,7 @@ import "./app.js";
   if(!['basic','detail'].includes(level))return;
   root.dataset.wb3Level=level;
   setButtonState('[data-wb3-level]','wb3Level',level);
+  document.dispatchEvent(new Event("wb3-level-change"));
   const extras=byId('wb3-settings-expand');
   if(extras)extras.hidden=level==='detail';
   const all=byId('wb3-monitor-expand');
@@ -111,7 +112,7 @@ import "./app.js";
   if(!target||target.querySelector('.wb3-manual-guide'))return;
   const notes=migrateModelNotes();
   const box=document.createElement('section');box.className='wb3-manual-guide';
-  box.innerHTML='<h3>화면 사용법 · V3</h3><p><b>학습 수준</b>: 기본은 간호대학 3학년을 위한 핵심 표시값·설정 4개를 먼저 보여주며, 상세는 원래의 7개 전체를 보여줘. 전환해도 확정된 설정값과 학습 진행은 유지돼.</p><p><b>화면 배치</b>: 개념·형성평가·LAB·CASE 전환 시 패널 너비는 유지돼. 데스크톱에서는 화면 배치 메뉴로 좌·우 패널의 너비만 조절할 수 있어. 모바일에서는 장비 보기와 학습 보기로 전환해.</p>';
+  box.innerHTML='<h3>화면 사용법 · V3</h3><p><b>학습 수준</b>: 기본은 간호대학 3학년을 위한 핵심 표시값·설정 4개를 먼저 보여주며, 상세는 7개 전체와 독립 심화 형성평가 6문항, LAB 추가 해석 과제를 보여줘. 기본 10문항과 심화 평가의 진행은 따로 유지돼.</p><p><b>화면 배치</b>: 개념·형성평가·LAB·CASE 전환 시 패널 너비는 유지돼. 데스크톱에서는 화면 배치 메뉴로 좌·우 패널의 너비만 조절할 수 있어. 모바일에서는 장비 보기와 학습 보기로 전환해.</p>';
   if(notes.length){
    const details=document.createElement('details');
    const summary=document.createElement('summary');summary.textContent='개념별 시뮬레이션 구현 범위';details.append(summary);

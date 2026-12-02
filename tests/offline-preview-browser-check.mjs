@@ -22,6 +22,16 @@ try{
  assert.equal(await p.locator("body.wb4-interiors").count(),1,"new learning interiors initialize");
  assert.equal(await p.locator("#core-learning-content .core-concept").count(),6,"original concepts preserved");
  assert.equal(await p.locator("#core-labs .wb4-lab-track li").count(),4,"lab stages present");
+ await p.locator('[data-learning-jump="quiz"]').click();
+ await p.locator('[data-wb3-level="detail"]').click();
+ await p.locator("#advanced-quiz-root .core-quiz-primary").click();
+ await p.locator(".wb5-advanced-answer").first().click();
+ assert.equal(await p.locator("#advanced-quiz-root .core-quiz-feedback").isVisible(),true);
+ await p.locator('[data-wb3-level="basic"]').click();
+ assert.equal(await p.locator("#advanced-quiz-root").isVisible(),false);
+ await p.locator('[data-wb3-level="detail"]').click();
+ assert.equal(await p.locator("#advanced-quiz-root .core-quiz-feedback").isVisible(),true);
+ await p.locator('[data-wb3-level="basic"]').click();
  await p.locator('[data-learning-jump="case"]').click();
  assert.equal(await p.locator(".learning-quick-nav [aria-current=step]").getAttribute("data-learning-jump"),"case");
  assert.equal(await p.locator("#panel-case").isVisible(),true,"offline CASE visible");
