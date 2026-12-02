@@ -12,6 +12,9 @@ try{
   assert.equal(await page.locator("#version").textContent(),"V3.4.2");
   assert.match(await page.title(),/Workbench V3[.]4[.]2/);
   if(width===1366){
+   // Workbench V3 uses a real, initially collapsed tools disclosure at desktop and mobile sizes.
+   await page.locator("#mobile-tools > summary").click();
+   assert.equal(await page.locator("#mobile-tools").getAttribute("open"),"");
    await page.locator("#open-manual").click();
    const manual=await page.locator("#manual-dialog-body").textContent();
    assert.match(manual,/Workbench V3[.]4[.]2/);
