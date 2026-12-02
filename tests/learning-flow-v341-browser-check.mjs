@@ -49,6 +49,14 @@ try{
   await p.locator('[data-wb3-level="detail"]').click();await p.locator("#advanced-quiz-root .core-quiz-primary").first().click();await p.locator(".wb5-advanced-answer").first().click();await inView(p.locator("#advanced-quiz-root .core-quiz-feedback strong").first());
   await jump("case");await p.locator(".case-back").first().click();await p.locator('[data-case-id="mas-neonate"] .wb6-advanced-entry').click();await p.locator(".wb6-case-answer").first().click();await inView(p.locator(".case-feedback strong").first());
   assert.equal(await p.locator("#settings").textContent(),device);assert.equal(await p.locator("#monitor").textContent(),monitor);
+  if(width<=1100)await p.locator("#wb3-mobile-switch").click();
+  await p.locator('#settings [data-setting-id="peep"] .setting-select').click();
+  await p.locator("#editor-number").fill("8");assert.match(await p.locator("#editor-pending").textContent(),/8/);
+  await p.locator("#editor-accept").click();assert.equal(await p.locator('#settings [data-setting-id="peep"] .setting-value').textContent(),"8.0");
+  await p.locator('#settings [data-setting-id="peep"] .setting-select').click();await p.locator("#editor-number").fill("9");await p.locator("#editor-cancel").click();assert.equal(await p.locator('#settings [data-setting-id="peep"] .setting-value').textContent(),"8.0");
+  await p.locator('#settings [data-setting-id="peep"] .device-help').click();assert.ok(await p.locator("#panel-help").isVisible());assert.equal(await p.locator("body").getAttribute("data-lesson-view"),"help");assert.match(await p.locator("#wb3-learning-title").textContent(),/도움말/);
+  assert.equal(await p.locator("#monitor").textContent(),monitor);
+  await jump("lab");assert.ok(await p.locator("#lab-final-review").isVisible());
   assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+3));assert.deepEqual(errors,[]);
   await p.close();
  }

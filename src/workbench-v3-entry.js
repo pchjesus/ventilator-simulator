@@ -138,6 +138,10 @@ import "./app.js";
   if(target.closest('#wb3-monitor-expand')){root.dataset.wb3AllMonitors=String(root.dataset.wb3AllMonitors!=='true');updateLabels();return;}
   if(target.closest('#wb3-mobile-switch')){mobilePanel(root.dataset.wb3MobilePanel==='device'?'learning':'device');return;}
   if(target.closest('#mobile-learning-back')){mobilePanel('learning');return;}
+  // Device education shortcuts actually reveal the learning surface on narrow screens.
+  if(target.closest('#device-panel .device-help,#device-panel .help,#shortcut-help,#shortcut-circuit')){
+    if(matchMedia('(max-width:1100px)').matches){mobilePanel('learning');const heading=byId('wb3-learning-title');if(heading){heading.tabIndex=-1;heading.focus({preventScroll:true});}}
+  }
   if(target.closest('#wb3-open-reading')){byId('open-reading')?.click();tools.open=false;return;}
   if(target.closest('#open-manual')){updateManualGuide();return;}
   const extra=target.closest('[data-wb3-open-tab]');
