@@ -6,8 +6,11 @@ import "./app.js";
  const root=document.body;
  const types=new Set(['concepts','quiz','lab','case','review']);
  function applyLessonView(view){
-  if(!types.has(view))return;
+  if(!types.has(view)&&!['help','circuit','alarm'].includes(view))return;
   root.dataset.lessonView=view;
+  const title=document.getElementById('wb3-learning-title');
+  const link=document.querySelector('.learning-quick-nav [data-learning-jump="'+view+'"]');
+  if(title)title.textContent=link?link.textContent.trim():({help:'설정·장비 도움말',circuit:'호흡 회로',alarm:'알람 학습'})[view]||title.textContent;
   document.querySelectorAll('[data-learning-jump]').forEach(a=>{
    const active=a.dataset.learningJump===view;
    a.dataset.wbActive=String(active);
@@ -15,16 +18,18 @@ import "./app.js";
   });
  }
  applyLessonView('concepts');
+ document.addEventListener('wb-lesson-view',e=>applyLessonView(e.detail));
  // Capture first, so the canonical app navigation handler sees the target as visible.
  document.addEventListener('click',function(e){
   const jump=e.target.closest('[data-learning-jump]');
   if(jump&&types.has(jump.dataset.learningJump))applyLessonView(jump.dataset.learningJump);
   const review=e.target.closest('[data-review-target]');
   if(review&&types.has(review.dataset.reviewTarget))applyLessonView(review.dataset.reviewTarget);
-  if(e.target.closest('.core-quiz-secondary'))applyLessonView('concepts');
+  const quizRoute=e.target.closest('[data-wb-lesson-target]');
+  if(quizRoute)applyLessonView(quizRoute.dataset.wbLessonTarget);
   if(e.target.closest('.core-return-button'))applyLessonView('quiz');
   if(e.target.closest('#lab-start'))applyLessonView('lab');
-  if(e.target.closest('#tab-case,.core-quiz-primary,.learning-next-actions button[data-review-target="case"]'))applyLessonView('case');
+  if(e.target.closest('#tab-case,.learning-next-actions button[data-review-target="case"]'))applyLessonView('case');
  },true);
  // Visual anchor navigation may open a concept without going via the quick nav.
  // This handler operates on visual state only and does not touch any lesson data.
@@ -67,6 +72,7 @@ import "./app.js";
   if(!['basic','detail'].includes(level))return;
   root.dataset.wb3Level=level;
   setButtonState('[data-wb3-level]','wb3Level',level);
+  document.dispatchEvent(new Event("wb3-level-change"));
   const extras=byId('wb3-settings-expand');
   if(extras)extras.hidden=level==='detail';
   const all=byId('wb3-monitor-expand');
@@ -107,7 +113,7 @@ import "./app.js";
   if(!target||target.querySelector('.wb3-manual-guide'))return;
   const notes=migrateModelNotes();
   const box=document.createElement('section');box.className='wb3-manual-guide';
-  box.innerHTML='<h3>화면 사용법 · V3</h3><p><b>학습 수준</b>: 기본은 간호대학 3학년을 위한 핵심 표시값·설정 4개를 먼저 보여주며, 상세는 원래의 7개 전체를 보여줘. 전환해도 확정된 설정값과 학습 진행은 유지돼.</p><p><b>화면 배치</b>: 개념·형성평가·LAB·CASE 전환 시 패널 너비는 유지돼. 데스크톱에서는 화면 배치 메뉴로 좌·우 패널의 너비만 조절할 수 있어. 모바일에서는 장비 보기와 학습 보기로 전환해.</p>';
+  box.innerHTML='<h3>화면 사용법 · V3</h3><p><b>학습 수준</b>: 기본은 간호대학 3학년을 위한 핵심 표시값·설정 4개를 먼저 보여주며, 상세는 7개 전체와 독립 심화 형성평가 6문항, LAB 추가 해석 과제를 보여줘. 기본 10문항과 심화 평가의 진행은 따로 유지돼.</p><p><b>화면 배치</b>: 개념·형성평가·LAB·CASE 전환 시 패널 너비는 유지돼. 데스크톱에서는 화면 배치 메뉴로 좌·우 패널의 너비만 조절할 수 있어. 모바일에서는 장비 보기와 학습 보기로 전환해.</p>';
   if(notes.length){
    const details=document.createElement('details');
    const summary=document.createElement('summary');summary.textContent='개념별 시뮬레이션 구현 범위';details.append(summary);
@@ -132,6 +138,10 @@ import "./app.js";
   if(target.closest('#wb3-monitor-expand')){root.dataset.wb3AllMonitors=String(root.dataset.wb3AllMonitors!=='true');updateLabels();return;}
   if(target.closest('#wb3-mobile-switch')){mobilePanel(root.dataset.wb3MobilePanel==='device'?'learning':'device');return;}
   if(target.closest('#mobile-learning-back')){mobilePanel('learning');return;}
+  // Device education shortcuts actually reveal the learning surface on narrow screens.
+  if(target.closest('#device-panel .device-help,#device-panel .help,#shortcut-help,#shortcut-circuit')){
+    if(matchMedia('(max-width:1100px)').matches){mobilePanel('learning');const heading=byId('wb3-learning-title');if(heading){heading.tabIndex=-1;heading.focus({preventScroll:true});}}
+  }
   if(target.closest('#wb3-open-reading')){byId('open-reading')?.click();tools.open=false;return;}
   if(target.closest('#open-manual')){updateManualGuide();return;}
   const extra=target.closest('[data-wb3-open-tab]');

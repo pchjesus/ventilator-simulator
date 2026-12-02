@@ -9,6 +9,7 @@
 <link rel="stylesheet" href="./experience-rebuild.css">
 <link rel="stylesheet" href="./workbench-v2.css">
 <link rel="stylesheet" href="./workbench-v3.css">
+<link rel="stylesheet" href="./learning-interiors.css">
 
 </head>
 <body class="workbench-v2 workbench-v3" data-lesson-view="concepts" data-wb3-level="basic" data-wb3-layout="balanced" data-wb3-mobile-panel="learning" data-wb3-all-monitors="false" data-wb3-extra-settings="false">
@@ -22,8 +23,8 @@
     <div class="wb3-level" role="group" aria-label="학습 수준 선택">
       <span class="wb3-level-label">학습 수준</span>
       <div class="wb3-level-pair">
-        <button type="button" data-wb3-level="basic" aria-pressed="true">기본<small>간호 3학년</small></button>
-        <button type="button" data-wb3-level="detail" aria-pressed="false">상세<small>전체 기능</small></button>
+        <button type="button" data-wb3-level="basic" aria-pressed="true">기본<small>개념·관찰</small></button>
+        <button type="button" data-wb3-level="detail" aria-pressed="false">상세<small>상황·해석</small></button>
       </div>
     </div>
     <div class="wb3-head-controls">
@@ -197,6 +198,7 @@
         <p id="learning-progress-status" class="learning-progress-status" role="status" aria-live="polite">학습 진도 확인 중</p>
         <div id="core-learning-content" tabindex="-1" aria-label="실습 전 필수 개념"></div>
         <section id="core-quiz-root" class="core-quiz" tabindex="-1" aria-label="핵심 개념 학습 확인"></section>
+        <section id="advanced-quiz-root" class="core-quiz" tabindex="-1" aria-label="심화 형성평가"></section>
 
         <section id="core-labs" class="core-labs" tabindex="-1" aria-labelledby="core-lab-heading">
           <h3 id="core-lab-heading">선택 학습 · 파형 비교 LAB</h3>
@@ -212,7 +214,8 @@
             <p id="lab-objective" class="lab-objective"></p>
             <p id="lab-phase-status" class="lab-phase-status" role="status" aria-live="polite"></p>
             <section id="lab-predict-root" class="lab-question-panel" aria-label="변화 예상 문제"></section>
-            <button type="button" id="lab-to-observation" class="lab-action" hidden>예상 확인 완료 · 파형 관찰하기</button>
+            <button type="button" id="lab-to-observation" class="lab-action" hidden>다음 · 파형 관찰하기 →</button>
+            <details id="lab-observation-history" class="wb7-lab-history" hidden><summary>2단계 · 생성 파형 비교</summary>
             <div id="lab-observation-view" hidden>
             <h4 class="lab-observation-title">2단계 · 기준/실험 생성 파형 관찰</h4>
             <div class="lab-series-legend" aria-label="기준/실험 선 종류">
@@ -229,9 +232,10 @@
             <svg id="lab-graph" viewBox="0 0 760 235" preserveAspectRatio="xMidYMid meet" tabindex="-1" role="img" aria-label="교육용 기준과 실험 파형 겹침 비교"></svg>
             <p id="lab-result-note" class="lab-result-note" aria-live="polite"></p>
             </div>
-            <button type="button" id="lab-to-interpret" class="lab-action" hidden>관찰 완료 · 결과 이해 확인하기</button>
+            </details>
+            <button type="button" id="lab-to-interpret" class="lab-action" hidden>다음 · 결과 해석하기 →</button>
             <section id="lab-interpret-root" class="lab-question-panel" aria-label="결과 이해 확인 문제" hidden></section>
-            <button type="button" id="lab-to-review" class="lab-action" hidden>결과 확인 완료 · 실습 요약 보기</button>
+            <button type="button" id="lab-to-review" class="lab-action" hidden>다음 · 실습 요약 보기 →</button>
             <section id="lab-final-review" class="lab-review" tabindex="-1" aria-label="LAB 실습 요약" hidden></section>
             <div class="lab-bottom-actions"><button type="button" id="lab-restart" class="lab-action">현재 LAB만 다시 시작</button>
             <button type="button" id="lab-exit" class="lab-action">LAB 닫기 · 학습으로 복귀 (답안 유지)</button></div>
@@ -320,7 +324,7 @@
       </div>
     </form>
   </dialog>
-<script type="module" src="./src/workbench-v3-entry.js"></script>
+<script type="module" src="./src/learning-interiors.js"></script>
 
 
 </body>

@@ -9,10 +9,12 @@ import {RELEASE_CATEGORIES, notesForCategory} from "./release-notes.js";
 import {clampRatio, ratioFromClientX, inspectAt} from "./waveform-inspector.js";
 import {PRECLINICAL_CASES,CASE_SOURCES,findCase} from "./preclinical-cases.js";
 import {startCase,chooseCaseAnswer,advanceCase,caseScore} from "./case-engine.js";
+import {createCaseDepthController} from "./case-v34.js";
 import {auditCaseBank,evidenceKindLabel} from "./case-quality.js";
 import {ALARM_LESSONS,DISPLAY_CATEGORIES,DEVICE_EDUCATION_SOURCES,DEVICE_VERSION_REVIEW,termsForCategory,findAlarmLesson,evaluateAlarmChoice,auditDeviceEducation} from "./device-learning.js";
 import {CORE_LESSONS,CORE_SOURCES,CORE_LESSON_EXTRAS,STUDENT_GLOSSARY,ESSENTIAL_SETTING_IDS,auditCoreLearning} from "./student-learning.js";
 import {CORE_QUESTIONS,CORE_QUIZ_REVIEW,CORE_QUIZ_VERSION,CORE_QUIZ_SOURCES,CORE_REVIEW_GUIDE,auditCoreQuiz,startCoreQuiz,chooseCoreAnswer,advanceCoreQuiz,scoreCoreQuiz} from "./core-quiz.js";
+import {V33_CORE_LESSONS,V33_CORE_LESSON_EXTRAS,ADVANCED_CORE_QUESTIONS,startAdvancedCore,chooseAdvancedCore,advanceAdvancedCore,scoreAdvancedCore} from "./learning-v33.js";
 const settingsContainer = document.getElementById("settings");
 const monitor = document.getElementById("monitor");
 const status = document.getElementById("status");
@@ -308,16 +310,38 @@ function updateLearningProgress(){
  const labs=[...labSessions.values()],cases=[...caseSessions.values()];
  const lDone=labs.filter(x=>x.phase==="completed").length;
  const cDone=cases.filter(x=>x.done).length;
- const core=!coreQuizState?"시작 전":coreQuizState.done?"완료":"학습 중";
+ const basic=!coreQuizState?"시작 전":coreQuizState.done?"완료":"학습 중";
+ const advanced=!advancedCoreState?"시작 전":advancedCoreState.done?"완료":"학습 중";
+ const core=document.getElementById("advanced-quiz-root")?"기본 "+basic+" / 심화 "+advanced:basic;
  const lab=!labs.length?"시작 전":lDone===3?"3/3 완료":"완료 "+lDone+"/3 · 진행 "+(labs.length-lDone);
  const ca=!cases.length?"시작 전":cDone===4?"4/4 완료":"완료 "+cDone+"/4 · 진행 "+(cases.length-cDone);
- document.getElementById("learning-progress-status").textContent="CORE: "+core+" · LAB: "+lab+" · CASE: "+ca+" · 개념 열람은 완료로 계산하지 않아.";
+ const depth=hasCaseDepth()?" · 심화 CASE: "+caseDepth.completed()+"/4 완료 · 진행 "+(caseDepth.started()-caseDepth.completed()):"";
+ document.getElementById("learning-progress-status").textContent="CORE: "+core+" · LAB: "+lab+" · CASE: "+ca+depth+" · 개념 열람은 완료로 계산하지 않아.";
+ updateReviewActions();
+}
+function updateReviewActions(){
+ if(!hasCaseDepth())return;
+ const detail=document.body.dataset.wb3Level==="detail",quiz=detail?advancedCoreState:coreQuizState;
+ const labels={quiz:[detail?"심화 형성평가":"기본 형성평가",!quiz?"시작하기":quiz.done?"결과·오개념 복습":"이어 하기"],lab:["파형 LAB",labSessions.size?([...labSessions.values()].every(s=>s.phase==="completed")&&labSessions.size===3?"3개 실습 결과 보기":"실습 이어 하기 / 결과 보기"):"실습 시작하기"],case:[detail?"CASE · 기본/심화":"기본 CASE",caseSessions.size||caseDepth.started()?"사례 이어 하기 / 결과 보기":"사례 선택하기"]};
+ for(const b of document.querySelectorAll("#learning-review [data-review-target]")){const label=labels[b.dataset.reviewTarget];if(!label)continue;const title=makeElement("span","wb7-review-title",label[0]),status=makeElement("small","wb7-review-status",label[1]);b.replaceChildren(title,status);}
+}
+// V3.4.1: route projection and feedback visibility, not session ownership.
+function projectLessonView(view){document.dispatchEvent(new CustomEvent("wb-lesson-view",{detail:view}));}
+function focusLearning(target){
+ if(!target)return;
+ if(!document.getElementById("advanced-quiz-root")){target.focus();return;}
+ if(!target.matches("button,input,textarea,a,summary,[tabindex]"))target.tabIndex=-1;
+ target.focus({preventScroll:true});
+ const heading=target.matches(".core-quiz-feedback,.case-feedback")?target.querySelector("strong")||target:target;
+ heading.scrollIntoView({block:"center",behavior:"auto"});
 }
 // Navigation is projection only; never marks progress or resets the three engines.
 function navigateLearning(type){
- const id=({concepts:"core-learning-content",quiz:"core-quiz-root",lab:"core-labs",case:"panel-case",review:"learning-review"})[type];
+ const id=({concepts:"core-learning-content",quiz:document.body.dataset.wb3Level==="detail"&&document.getElementById("advanced-quiz-root")?"advanced-quiz-root":"core-quiz-root",lab:"core-labs",case:"panel-case",review:"learning-review"})[type];
  if(!id)return;
  selectStudyArea(type==="case"?"clinical":"learning");
+ projectLessonView(type);
+ const labReturn=document.getElementById("lab-study-return");if(labReturn)labReturn.hidden=true;
  const target=document.getElementById(id);
  if(target){
   target.scrollIntoView({block:"start",behavior:"auto"});
@@ -342,6 +366,7 @@ function showSideTab(tab) {
     button.setAttribute("aria-selected",String(active));
   }
   setStudyArea(tab==="core"?"learning":tab==="case"?"clinical":"simulator");
+  if(tab!=="core")projectLessonView(tab);else if(!["concepts","quiz","lab","review"].includes(document.body.dataset.lessonView))projectLessonView("concepts");
   syncCoreQuizPanel();
 }
 function explain(title, description, reference = null, explicitTopicId = null) {
@@ -735,10 +760,22 @@ function renderCircuit() {
  * waveform calculation and fixed monitor sample values. */
 let caseState=null;
 const caseSessions=new Map(); // each fictional scenario is independently resumable in RAM
+const caseDepth=createCaseDepthController(renderCase);
+const hasCaseDepth=()=>Boolean(document.getElementById("advanced-quiz-root"));
+function openCaseDepth(id){
+ saveCaseSession();caseState=null;reviewerCaseId=null;caseLearningReturnAvailable=false;
+ document.getElementById("case-study-return")?.setAttribute("hidden","");
+ caseDepth.open(id);renderCase();document.querySelector(".wb6-case-answer:not(:disabled), .wb6-next, .wb6-back")?.focus();
+}
+document.addEventListener("wb3-level-change",()=>{
+ if(!hasCaseDepth())return;
+ if(caseDepth.active&&document.body.dataset.wb3Level!=="detail"){caseDepth.close();renderCase();}
+});
 const caseActionAnswers=new Map(); // optional, unscored, independent of graded CASE state
 let caseLearningReturnAvailable=false;
 let reviewerCaseId=null;
 function openCaseSession(caseId,restart=false){
+ caseDepth.close();
  if(restart||!caseSessions.has(caseId))caseSessions.set(caseId,startCase(caseId));
  caseState=caseSessions.get(caseId);
  if(restart){
@@ -882,12 +919,14 @@ function renderReflection(root,scenario){
     area.id=id;area.className="case-reflection-input";area.rows=3;
     area.placeholder="관찰한 사실, 아직 확인되지 않은 점, 지도자에게 보고할 내용을 정리해봐.";
     area.value=notes[i]||"";area.maxLength=1000;
+    const note=makeElement("p","wb7-note-status",area.value?"작성 중 · 이 페이지에서 유지됨":"미작성 · 입력하면 이 페이지에서 유지돼.");
     area.addEventListener("input",()=>{
+      note.textContent=area.value?"작성 중 · 이 페이지에서 유지됨":"미작성 · 입력하면 이 페이지에서 유지돼.";
       const next=[...(reflectionNotes.get(scenario.id)||["","",""])];
       next[i]=area.value;
       reflectionNotes.set(scenario.id,next);
     });
-    label.append(area);block.append(label);
+    label.append(area);block.append(label);if(hasCaseDepth())block.append(note);
   }
   root.append(block);
 }
@@ -958,7 +997,7 @@ function renderCaseAction(root,scenario,step){
    if(caseActionAnswers.has(key))return;
    caseActionAnswers.set(key,option.id);
    renderCase();
-   document.querySelector(".case-action-result")?.focus();
+   focusLearning(document.querySelector(".case-action-result"));
   },"case-action-option");
   btn.disabled=Boolean(selectedId);
   if(selectedId===option.id){btn.classList.add("selected");btn.setAttribute("aria-pressed","true");}
@@ -1012,7 +1051,8 @@ function appendCaseActionReview(root,scenario){
 function openCaseRelatedLearning(id){
  if(!caseState)return;
  caseLearningReturnAvailable=true;
- showSideTab("core");
+ const labReturn=document.getElementById("lab-study-return");if(labReturn)labReturn.hidden=true;
+ showSideTab("core");projectLessonView("concepts");
  const back=document.getElementById("case-study-return");
  back.hidden=false;
  if(id==="blood-gas"){
@@ -1025,19 +1065,20 @@ function returnToCaseFromLearning(){
  caseLearningReturnAvailable=false;
  document.getElementById("case-study-return").hidden=true;
  renderCase();showSideTab("case");
- (document.querySelector(".case-action-result")||document.querySelector(".case-next")||document.querySelector(".case-back"))?.focus();
+ focusLearning(document.querySelector(".case-action-result")||document.querySelector(hasCaseDepth()?".case-feedback":".case-next")||document.querySelector(".case-back"));
 }
 
 function renderCase(){
   updateLearningProgress();
   const root=document.getElementById("case-content");
-  root.replaceChildren();
+  root.replaceChildren();delete root.dataset.caseDepth;
   if(caseAudit.errors.length){
     root.append(makeElement("h2","case-heading","CASE 콘텐츠 구조 검사 실패"));
     root.append(makeElement("p","case-review-warning","학습 오류를 방지하기 위해 문항을 표시하지 않았어. 교육용 데이터의 누락·중복·참조 관계를 수정해야 해."));
     for(const issue of caseAudit.errors)root.append(makeElement("p","case-audit-error",issue.path+": "+issue.reason));
     return;
   }
+  if(hasCaseDepth()&&caseDepth.active){caseDepth.render(root);return;}
   if(!caseState){
     root.append(makeElement("h2","case-heading","실습 전 CASE 학습"));
     root.append(makeElement("p","case-intro","관찰 우선순위와 정보 구분을 연습하는 입문 사례야. 정답률은 형성 피드백이며 임상 역량 인증이나 평가 점수가 아니야."));
@@ -1047,6 +1088,7 @@ function renderCase(){
       const group=scenario.population||"adult";
       if(group!==lastGroup){root.append(makeElement("h3","case-group-heading",({adult:"성인 CASE",newborn:"신생아 CASE",infant:"영아 CASE"})[group]||"CASE"));lastGroup=group;}
       const card=makeElement("section","case-card");
+      card.dataset.caseId=scenario.id;
       card.append(makeElement("h3",null,scenario.title));
       card.append(makeElement("p","case-meta",scenario.level+" · 약 "+scenario.minutes+"분 · "+scenario.status));
       card.append(makeElement("p",null,scenario.premise));
@@ -1055,9 +1097,13 @@ function renderCase(){
       card.append(ul);
       const saved=caseSessions.get(scenario.id);
       card.append(makeElement("p","case-session-status",!saved?"진행 상태: 시작 전":saved.done?"진행 상태: 완료 · 결과 확인 가능":"진행 상태: "+(saved.index+1)+"/"+scenario.steps.length+"문항"));
+      if(hasCaseDepth()){
+       const advanced=makeElement("p","wb6-depth-status","심화 분석: "+caseDepth.status(scenario.id));card.append(advanced);
+       card.append(caseButton(caseDepth.status(scenario.id)==="시작 전"?"심화 분석 시작":caseDepth.status(scenario.id)==="완료"?"심화 결과 보기":"심화 이어 하기",()=>openCaseDepth(scenario.id),"case-primary wb6-advanced-entry"));
+      }
       card.append(caseButton(!saved?"이 사례 시작":saved.done?"완료 결과 보기":"이어 하기",()=>{
         reviewerCaseId=null;openCaseSession(scenario.id);
-      },"case-primary"));
+      },"case-primary wb6-basic-entry"));
       if(saved)card.append(caseButton("이 사례 처음부터 다시 시작",()=>{
         reviewerCaseId=null;openCaseSession(scenario.id,true);
       },"case-restart"));
@@ -1080,6 +1126,7 @@ function renderCase(){
   root.append(makeElement("h2","case-heading",scenario.title));
   root.append(makeElement("p","case-meta",scenario.status+" · 별도의 가상 사례 자료"));
   root.append(caseButton("← 사례 목록 (진행 유지)",()=>{saveCaseSession();caseState=null;renderCase();caseTab.focus();},"case-back"));
+  if(hasCaseDepth())root.append(caseButton("심화 분석으로 이동 (기본 답안 유지)",()=>openCaseDepth(scenario.id),"case-back wb6-switch-depth"));
   appendCaseRoadmap(root,scenario,caseState.index,caseState.done);
   const context=makeElement("details","case-context");
   context.open=caseState.index===0&&!caseState.done;
@@ -1130,7 +1177,7 @@ function renderCase(){
       if(caseState.answers.length>caseState.index)return;
       caseState=chooseCaseAnswer(caseState,option.id);
       saveCaseSession();renderCase();
-      root.querySelector(".case-next")?.focus();
+      focusLearning(root.querySelector(hasCaseDepth()?".case-feedback":".case-next"));
     },"case-answer");
     btn.disabled=Boolean(chosen);
     if(chosen&&option.id===chosen.choiceId){
@@ -1143,7 +1190,8 @@ function renderCase(){
   if(chosen){
     const option=step.options.find(x=>x.id===chosen.choiceId);
     const feedback=makeElement("section","case-feedback");
-    feedback.append(makeElement("strong",null,chosen.correct?"핵심 판단 확인":"복습이 필요한 판단"));
+    feedback.append(makeElement("strong",null,hasCaseDepth()?(chosen.correct?"답안 제출 완료 · 정답":"답안 제출 완료 · 복습 필요"):(chosen.correct?"핵심 판단 확인":"복습이 필요한 판단")));
+    if(hasCaseDepth()){feedback.setAttribute("role","status");feedback.dataset.outcome=chosen.correct?"correct":"review";feedback.append(makeElement("p","wb7-selected-answer","내 선택: "+option.label),makeElement("p","wb7-correct-answer","권장 판단: "+step.options.find(x=>x.id===step.answer).label));}
     feedback.append(makeElement("p",null,option.feedback));
     feedback.append(makeElement("p","case-why","판단 이유 · "+step.explanation));
     appendCaseEvidence(feedback,step,scenario);
@@ -1152,10 +1200,10 @@ function renderCase(){
     root.append(caseButton(caseState.index===score.total-1?"결과·복습 보기":"다음 문항 →",()=>{
       caseState=advanceCase(caseState);
       saveCaseSession();renderCase();
-      (root.querySelector(".case-answer")||root.querySelector(".case-primary"))?.focus();
+      focusLearning(hasCaseDepth()?root.querySelector(".case-question")||root.querySelector(".case-result"):root.querySelector(".case-answer")||root.querySelector(".case-primary"));
     },"case-next case-primary"));
   }else{
-    root.append(makeElement("p","case-hint","선택 후 이유와 참고 근거가 나타나. 실제 장비 설정이나 사례 수치는 바뀌지 않아."));
+    root.append(makeElement("p","case-hint",hasCaseDepth()?"선택지를 누르면 바로 제출돼. 이후 판단 근거를 확인하고 다음 문항으로 넘어가.":"선택 후 이유와 참고 근거가 나타나. 실제 장비 설정이나 사례 수치는 바뀌지 않아."));
   }
   caseSources(root,scenario.sources);
 }
@@ -1169,11 +1217,16 @@ function renderCoreLearning(){
   const caseReturn=caseButton("← 진행하던 CASE로 돌아가기",returnToCaseFromLearning,"case-study-return");
   caseReturn.id="case-study-return";caseReturn.hidden=!caseLearningReturnAvailable;
   root.append(caseReturn);
+  if(hasCaseDepth()){
+   const labReturn=caseButton("← 진행하던 LAB으로 돌아가기",()=>{labReturn.hidden=true;navigateLearning("lab");focusLearning(document.getElementById("lab-final-review").querySelector("h4")||document.getElementById("lab-phase-status"));},"case-study-return wb7-lab-return");
+   labReturn.id="lab-study-return";labReturn.hidden=true;root.append(labReturn);
+  }
   if(coreAudit.problems.length){
     root.append(makeElement("p","core-audit-error","학습 콘텐츠 검사 실패: "+coreAudit.problems.join(", ")));
     return;
   }
-  for(const item of CORE_LESSONS){
+  const v33=Boolean(document.getElementById("advanced-quiz-root"));
+  for(const item of (v33?V33_CORE_LESSONS:CORE_LESSONS)){
     const card=makeElement("details","core-concept");
     card.dataset.conceptId=item.id;
     const header=makeElement("summary","core-concept-header");
@@ -1182,17 +1235,18 @@ function renderCoreLearning(){
     header.append(title,makeElement("span","core-concept-short",item.key),makeElement("span","core-observation","간호 관찰 · "+item.observe));
     card.append(header);
     const body=makeElement("div","core-concept-body");
-    const extras=CORE_LESSON_EXTRAS[item.id];
-    const content=[
-      ["쉬운 정의",item.key+". "+item.meaning],
-      ["작동 원리·의미",extras.principle],
-      ["실제 간호 관찰",item.observe],
-      ["흔한 오개념과 주의",item.caution],
+    const extras=(v33?V33_CORE_LESSON_EXTRAS:CORE_LESSON_EXTRAS)[item.id];
+    const content=v33?[
+      ["쉬운 정의",item.meaning],
       ["간단한 예시",extras.example],
+      ["실제 간호 관찰",item.observe],
+      ["오개념과 주의",item.caution],
+      ["작동 원리·의미",extras.principle],
       ["이 앱의 자료 구분",item.simulator]
-    ];
+    ]:[["쉬운 정의",item.key+". "+item.meaning],["작동 원리·의미",extras.principle],["실제 간호 관찰",item.observe],["흔한 오개념과 주의",item.caution],["간단한 예시",extras.example],["이 앱의 자료 구분",item.simulator]];
     for(const [label,text] of content){
       const p=makeElement("p",null,null);
+      if(v33)p.dataset.learningRole=({"쉬운 정의":"definition","간단한 예시":"example","실제 간호 관찰":"observation","오개념과 주의":"caution","작동 원리·의미":"principle","이 앱의 자료 구분":"model"})[label];
       p.append(makeElement("strong",null,label+" · "),document.createTextNode(text));
       body.append(p);
     }
@@ -1312,55 +1366,66 @@ function renderLabSources(target,sourceIds){
 function renderLabQuestion(root,question,session){
  root.replaceChildren();
  const predict=question.phase==="predict",answered=predict?labHasPredictionFeedback(session):labHasInterpretationFeedback(session);
+ const modern=hasCaseDepth(),past=modern&&(predict?labHasObservation(session):session.phase==="completed");
+ let surface=root;
+ if(past){const details=makeElement("details","wb7-lab-history");details.append(makeElement("summary",null,predict?"1단계 · 제출한 예상 답안 다시 보기":"3단계 · 제출한 해석 답안 다시 보기"));root.append(details);surface=details;}
  const selected=predict?session.predictedChoice:session.interpretedChoice;
  const heading=makeElement("h4","lab-question-title",predict?"1단계 · 변화 예상":"3단계 · 결과 이해 확인");
- root.append(heading);
+ surface.append(heading);
  const questionNumber=makeElement("p","lab-question-prompt",question.prompt);
- root.append(questionNumber);
+ surface.append(questionNumber);
  if(!answered){
   const form=makeElement("form","lab-question-form");
   const choices=makeElement("fieldset","lab-question-choices");
   const legend=makeElement("legend",null,"답안을 고른 다음 제출해.");
   choices.append(legend);
   const key=session.labId+":"+question.phase;
+  const hint=makeElement("p","wb7-submit-hint",labDrafts.has(key)?"답안을 선택했어. 제출 버튼을 눌러 확인해.":"답안을 하나 선택해야 제출할 수 있어.");
+  hint.id="lab-"+question.phase+"-submit-hint";hint.setAttribute("role","status");
   for(const option of question.options){
    const label=makeElement("label","lab-question-choice");
    const input=makeElement("input");
    input.type="radio";input.name="lab-"+question.phase+"-"+session.labId;input.value=option.id;
    input.checked=labDrafts.get(key)===option.id;
-   input.addEventListener("change",()=>labDrafts.set(key,option.id));
+   input.addEventListener("change",()=>{labDrafts.set(key,option.id);if(modern){submit.disabled=false;hint.textContent="답안을 선택했어. 제출 버튼을 눌러 확인해.";}});
    label.append(input,makeElement("span",null,option.text));choices.append(label);
   }
   const submit=makeElement("button","lab-action lab-submit",predict?"예상 답안 제출":"결과 확인 답안 제출");
   submit.type="submit";submit.id=predict?"lab-predict-submit":"lab-interpret-submit";
+  if(modern){submit.disabled=!labDrafts.has(key);submit.setAttribute("aria-describedby",hint.id);}
   form.addEventListener("submit",event=>{
    event.preventDefault();
    const choice=labDrafts.get(key);
    if(!question.options.some(option=>option.id===choice)){
+    if(modern)hint.textContent="답안을 하나 선택한 뒤 제출해.";
     root.querySelector("input")?.focus();return;
    }
    const allowed=question.options.map(option=>option.id);
    const next=predict?submitLabPrediction(activeLabSession(),choice,allowed):submitLabInterpretation(activeLabSession(),choice,allowed);
    storeLabSession(next);labDrafts.delete(key);renderWaveLab();
-   document.getElementById(predict?"lab-to-observation":"lab-to-review").focus();
+   if(modern)focusLearning(root.querySelector(".lab-question-outcome"));else document.getElementById(predict?"lab-to-observation":"lab-to-review").focus();
   });
-  form.append(choices,submit);root.append(form);
+  form.append(choices);if(modern)form.append(hint);form.append(submit);surface.append(form);
   return;
  }
  const answer=question.options.find(option=>option.id===selected);
  const correct=selected===question.answer;
- const outcome=makeElement("p","lab-question-outcome",correct?"선택한 답안 · 이 앱 모델과 일치":"선택한 답안 · 다시 생각해 볼 지점");
- root.append(outcome,makeElement("p","lab-readonly","제출한 답안은 수정할 수 없어. 다시 풀려면 이 LAB만 재시작해."));
+ const outcome=makeElement("p","lab-question-outcome",modern?(correct?"제출 완료 · 정답":"제출 완료 · 복습 필요"):(correct?"선택한 답안 · 이 앱 모델과 일치":"선택한 답안 · 다시 생각해 볼 지점"));
+ outcome.dataset.outcome=correct?"correct":"review";if(modern){outcome.setAttribute("role","status");outcome.tabIndex=-1;}
+ surface.append(outcome);
+ let explanations=surface;
+ if(modern){surface.append(makeElement("p","wb7-selected-answer","내 선택: "+answer.text),makeElement("p","wb7-correct-answer","모델 기준 정답: "+question.options.find(o=>o.id===question.answer).text),makeElement("p","lab-question-explanation",question.explanation));const detail=makeElement("details","wb7-lab-explanations");detail.append(makeElement("summary",null,"선택지별 해설·근거 확인"));surface.append(detail);explanations=detail;}
+ explanations.append(makeElement("p","lab-readonly","제출한 답안은 수정할 수 없어. 다시 풀려면 이 LAB만 재시작해."));
  for(const option of question.options){
   const entry=makeElement("div","lab-answer-explanation");
   if(option.id===selected)entry.classList.add("lab-answer-selected");
   const prefix=option.id===selected?"내가 선택함 · ":"";
   const isAnswer=option.id===question.answer?" · 모델 기준 정답":"";
   entry.append(makeElement("strong",null,prefix+option.text+isAnswer),makeElement("p",null,option.feedback));
-  root.append(entry);
+  explanations.append(entry);
  }
- root.append(makeElement("p","lab-question-explanation",question.explanation));
- renderLabSources(root,question.sourceIds);
+ if(!modern)surface.append(makeElement("p","lab-question-explanation",question.explanation));
+ renderLabSources(explanations,question.sourceIds);
 }
 function renderWaveLab(){
  labStart.hidden=labState.active;labStart.setAttribute("aria-expanded",String(labState.active));
@@ -1368,6 +1433,10 @@ function renderWaveLab(){
  if(!labState.active)return;
  const exp=LAB_EXPERIMENTS[labState.experiment],lesson=labLesson(labState.experiment);
  const session=activeLabSession(),visible=labHasObservation(session);
+ if(hasCaseDepth()){
+  labWorkspace.dataset.labPhase=session.phase;
+  const history=document.getElementById("lab-observation-history");if(history){history.hidden=!visible;const key=session.labId+":"+session.phase;if(history.dataset.stage!==key){history.open=session.phase!=="completed";history.dataset.stage=key;}}
+ }
  updateLearningProgress();
  document.querySelectorAll("[data-lab-experiment]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.labExperiment===labState.experiment)));
  document.querySelectorAll("[data-lab-graph]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.labGraph===labState.graph)));
@@ -1381,6 +1450,10 @@ function renderWaveLab(){
   "interpret-answered":"결과 이해 피드백 확인",
   completed:"실습 요약 완료 · 재시작이나 다른 LAB 선택 가능"
  })[session.phase];
+ if(hasCaseDepth()){
+  document.getElementById("lab-phase-status").textContent=({"predict-unanswered":"1/4 · 예상 답안을 선택해 제출해.","predict-answered":"1/4 · 예상 답안 제출 완료. 해설을 확인한 뒤 관찰 시작.","observation":"2/4 · 기준/실험 파형을 비교하고 결과 이해로 이동.","interpret-unanswered":"3/4 · 관찰한 결과를 바탕으로 답안을 제출해.","interpret-answered":"3/4 · 해석 답안 제출 완료. 요약으로 이동.","completed":"4/4 · 실습 완료. 이전 답안과 파형을 다시 열어볼 수 있어."})[session.phase];
+  for(const b of document.querySelectorAll("[data-lab-experiment]")){let status=b.querySelector(".wb7-lab-session");if(!status){status=makeElement("small","wb7-lab-session");b.append(status);}const s=labSessions.get(b.dataset.labExperiment);status.textContent=!s?"시작 전":s.phase==="completed"?"완료":"진행 중";}
+ }
  renderLabQuestion(document.getElementById("lab-predict-root"),labQuestion(session.labId,"predict"),session);
  const interpretRoot=document.getElementById("lab-interpret-root");
  const showInterpret=["interpret-unanswered","interpret-answered","completed"].includes(session.phase);
@@ -1396,13 +1469,19 @@ function renderWaveLab(){
   review.replaceChildren(makeElement("h4",null,"4단계 · 실습 요약"),makeElement("p",null,lesson.summary),
    makeElement("p",null,"이 LAB은 교육용 생성 파형만 비교하고, 실제 환자 산소화·호흡노력·혈역학 반응 또는 PB980 펌웨어를 예측하지 않아. 임상 전문가 검토 전 자료야."));
   renderLabSources(review,["generator","aarc"]);
+  if(document.getElementById("advanced-quiz-root")){
+   const reflection=makeElement("details","wb5-lab-reflection");
+   const tasks={peep:["기준과 실험 파형의 호기말 기준선 차이를 설명하고, 실제 환자에서 추가 확인할 자료 두 가지를 말해봐.","생성 파형의 기준선 변화와 별개로 실제 환자의 산소화·혈압·호흡 상태를 평가해."],rate:["파형 간격이 짧아질 때 호기 시간과 관련해 무엇을 추가 확인해야 할까?","호기가 충분한지, auto-PEEP 가능성 및 환자 호흡 노력 등을 실제 장비와 환자 자료로 평가해. 이 파형만으로 확정하지 않아."],fio2:["두 파형이 겹쳐도 실제 환자 반응을 평가하려면 어떤 자료가 필요할까?","FiO₂가 생성 파형 계산에 사용되지 않았어. 실제 산소화는 SpO₂ 추세·환자 상태·필요 시 ABGA를 확인해."]};
+   const task=tasks[session.labId];
+   if(task){reflection.append(makeElement("summary",null,"심화 · 관찰 결과에서 임상 자료로"),makeElement("p",null,task[0]));const feedback=makeElement("details","wb5-lab-reflection-answer");feedback.append(makeElement("summary",null,"판단 근거 확인"),makeElement("p",null,task[1]));reflection.append(feedback);review.append(reflection);}
+  }
   const next=makeElement("div","learning-next-actions");
-  const concept=quizButton("핵심 개념 복습",()=>{
-   navigateLearning("concepts");
-  },"core-quiz-secondary");
+  const concept=quizButton(hasCaseDepth()?"관련 "+exp.label+" 개념 복습 →":"핵심 개념 복습",()=>{
+   if(hasCaseDepth())openCoreConcept(exp.id,true);else navigateLearning("concepts");
+  },"core-quiz-secondary","concepts");
   const caseLink=quizButton("CASE 학습으로 이동 →",()=>{
-   renderCase();showSideTab("case");caseTab.focus();
-  },"core-quiz-primary");
+   navigateLearning("case");
+  },"core-quiz-primary","case");
   next.append(concept,caseLink);review.append(next);
  }
  labObservationView.hidden=!visible;
@@ -1429,8 +1508,8 @@ function renderWaveLab(){
  renderLabGraph();
 }
 labStart.addEventListener("click",()=>{
- labState.active=true;labState.experiment="peep";labState.graph="pressure";labSnapshot=null;renderWaveLab();
- document.querySelector('[data-lab-experiment="peep"]').focus();
+ labState.active=true;if(!hasCaseDepth()){labState.experiment="peep";labState.graph="pressure";}labSnapshot=null;renderWaveLab();
+ if(hasCaseDepth())focusLearning(document.getElementById("lab-phase-status"));else document.querySelector('[data-lab-experiment="peep"]').focus();
 });
 document.querySelectorAll("[data-lab-experiment]").forEach(b=>b.addEventListener("click",()=>{
  if(labState.experiment===b.dataset.labExperiment)return;
@@ -1441,14 +1520,14 @@ document.querySelectorAll("[data-lab-graph]").forEach(b=>b.addEventListener("cli
 }));
 document.getElementById("lab-to-observation").addEventListener("click",()=>{
  storeLabSession(beginLabObservation(activeLabSession()));labSnapshot=null;renderWaveLab();
- document.getElementById("lab-graph").focus();
+ focusLearning(document.getElementById("lab-graph"));
 });
 document.getElementById("lab-to-interpret").addEventListener("click",()=>{
  storeLabSession(beginLabInterpretation(activeLabSession()));renderWaveLab();
- document.getElementById("lab-interpret-root").querySelector("input")?.focus();
+ focusLearning(document.getElementById("lab-interpret-root").querySelector(hasCaseDepth()?".lab-question-title":"input"));
 });
 document.getElementById("lab-to-review").addEventListener("click",()=>{
- storeLabSession(completeLab(activeLabSession()));renderWaveLab();document.getElementById("lab-final-review").focus();
+ storeLabSession(completeLab(activeLabSession()));renderWaveLab();focusLearning(hasCaseDepth()?document.getElementById("lab-final-review").querySelector("h4"):document.getElementById("lab-final-review"));
 });
 document.getElementById("lab-restart").addEventListener("click",()=>{
  labSessions.set(labState.experiment,createLabSession(labState.experiment));
@@ -1457,7 +1536,7 @@ document.getElementById("lab-restart").addEventListener("click",()=>{
 });
 document.getElementById("lab-exit").addEventListener("click",()=>{
  // Closing the surface is not restarting: each session stays in page RAM.
- labState.active=false;labState.experiment="peep";labState.graph="pressure";labSnapshot=null;
+ labState.active=false;if(!hasCaseDepth()){labState.experiment="peep";labState.graph="pressure";}labSnapshot=null;
  labSvg.replaceChildren();renderWaveLab();labStart.focus();
 });
 window.addEventListener("resize",()=>{if(labState.active&&labHasObservation(activeLabSession()))renderLabGraph();});
@@ -1474,19 +1553,22 @@ function syncCoreQuizPanel(){
  else panel.removeAttribute("tabindex");
 }
 function returnToCoreQuiz(){
- const root=document.getElementById("core-quiz-root");
+ projectLessonView("quiz");
+ const root=document.body.dataset.wb3Level==="detail"&&document.getElementById("advanced-quiz-root")||document.getElementById("core-quiz-root");
  root.scrollIntoView({block:"nearest",behavior:"auto"});
- const focus=root.querySelector(".core-quiz-next, .core-quiz-answer:not(:disabled), .core-quiz-primary");
+ const focus=root.querySelector(".core-quiz-next, .wb5-advanced-next, .core-quiz-answer:not(:disabled), .core-quiz-primary");
  (focus||root).focus();
 }
-function quizButton(label,handler,css=""){
+function quizButton(label,handler,css="",lessonView=null){
  const button=makeElement("button",css,label);
  button.type="button";
+ if(lessonView)button.dataset.wbLessonTarget=lessonView;
  button.addEventListener("click",handler);
  return button;
 }
-function openCoreConcept(conceptId){
- showSideTab("core");
+function openCoreConcept(conceptId,fromLab=false){
+ const labReturn=document.getElementById("lab-study-return");if(labReturn)labReturn.hidden=!fromLab;
+ showSideTab("core");projectLessonView("concepts");
  const card=document.querySelector('.core-concept[data-concept-id="'+conceptId+'"]');
  if(!card)return;
  card.open=true;
@@ -1517,7 +1599,7 @@ function renderCoreQuiz(){
  updateLearningProgress();
  const root=document.getElementById("core-quiz-root");
  syncCoreQuizPanel();
- document.querySelectorAll(".core-return-button").forEach(button=>button.hidden=!coreQuizState);
+ syncCoreReturnButtons();
  root.replaceChildren();
  root.append(makeElement("h3","core-quiz-heading","핵심 개념 학습 확인"));
  root.append(makeElement("p","core-quiz-scope","10문항 · 스스로 점검하는 형성평가 · 정답률은 임상 역량을 인증하지 않아. 답안은 이 페이지 메모리에만 남으며 새로고침 시 사라져."));
@@ -1560,14 +1642,14 @@ function renderCoreQuiz(){
          const choice=question.options.find(o=>o.id===answer.choiceId);
          entry.append(makeElement("p",null,choice?.misconception||"핵심 개념을 다시 확인해."));
        }
-       entry.append(quizButton(lesson.title+" 카드 복습",()=>openCoreConcept(id),"core-quiz-secondary"));
+       entry.append(quizButton(lesson.title+" 카드 복습",()=>openCoreConcept(id),"core-quiz-secondary","concepts"));
        review.append(entry);
      }
      root.append(review);
-   }else root.append(quizButton("6개 핵심 개념 다시 읽기",()=>openCoreConcept("peep"),"core-quiz-secondary"));
-   root.append(quizButton("선택 파형 LAB으로 이동 →",()=>{navigateLearning("lab");},"core-quiz-secondary"));
-   root.append(quizButton("CASE 01~04에 적용하기 →",()=>{renderCase();showSideTab("case");caseTab.focus();},"core-quiz-primary"));
-   root.append(quizButton("학습 확인 다시 풀기",()=>{coreQuizState=startCoreQuiz();renderCoreQuiz();root.querySelector(".core-quiz-answer")?.focus();},"core-quiz-secondary"));
+   }else root.append(quizButton("6개 핵심 개념 다시 읽기",()=>openCoreConcept("peep"),"core-quiz-secondary","concepts"));
+   root.append(quizButton("선택 파형 LAB으로 이동 →",()=>{navigateLearning("lab");},"core-quiz-secondary","lab"));
+   root.append(quizButton("CASE 01~04에 적용하기 →",()=>{renderCase();showSideTab("case");caseTab.focus();},"core-quiz-primary","case"));
+   root.append(quizButton("학습 확인 다시 풀기",()=>{coreQuizState=startCoreQuiz();renderCoreQuiz();root.querySelector(".core-quiz-answer")?.focus();},"core-quiz-secondary","quiz"));
    const preview=makeElement("details","core-quiz-instructor");
    preview.append(makeElement("summary",null,"교수자·개발자 검토 미리보기 · 정답 공개"));
    preview.append(makeElement("p","case-review-warning","정답·학습목표·오개념을 모두 공개하는 인증 없는 미리보기야. 임상 전문가 미감수 · 승인 없음 · 문항 버전 "+CORE_QUIZ_VERSION));
@@ -1602,7 +1684,7 @@ function renderCoreQuiz(){
      if(coreQuizState.answers.length!==coreQuizState.index)return;
      coreQuizState=chooseCoreAnswer(coreQuizState,choice.id);
      renderCoreQuiz();
-     root.querySelector(".core-quiz-next")?.focus();
+     focusLearning(root.querySelector(hasCaseDepth()?".core-quiz-feedback":".core-quiz-next"));
    },"core-quiz-answer");
    answer.disabled=Boolean(answered);
    if(answered&&answered.choiceId===choice.id){answer.classList.add("selected");answer.setAttribute("aria-pressed","true");}
@@ -1612,7 +1694,8 @@ function renderCoreQuiz(){
  if(answered){
    const feedback=makeElement("section","core-quiz-feedback");
    feedback.setAttribute("role","status");
-   feedback.append(makeElement("strong",null,answered.correct?"개념 확인":"오개념 복습"));
+   feedback.append(makeElement("strong",null,hasCaseDepth()?(answered.correct?"답안 제출 완료 · 정답":"답안 제출 완료 · 복습 필요"):(answered.correct?"개념 확인":"오개념 복습")));
+   if(hasCaseDepth()){feedback.dataset.outcome=answered.correct?"correct":"review";feedback.append(makeElement("p","wb7-selected-answer","내 선택: "+question.options.find(o=>o.id===answered.choiceId).label),makeElement("p","wb7-correct-answer","정답: "+question.options.find(o=>o.id===question.answer).label));}
    feedback.append(makeElement("p",null,question.rationale));
    const notes=makeElement("ol","core-quiz-explanations");
    for(const choice of question.options){
@@ -1623,14 +1706,63 @@ function renderCoreQuiz(){
    feedback.append(notes);
    quizSources(feedback,question.sourceIds);
    root.append(feedback);
-   root.append(quizButton("관련 핵심 카드 복습",()=>openCoreConcept(question.conceptId),"core-quiz-secondary"));
+   root.append(quizButton("관련 핵심 카드 복습",()=>openCoreConcept(question.conceptId),"core-quiz-secondary","concepts"));
    root.append(quizButton(coreQuizState.index===CORE_QUESTIONS.length-1?"결과·오개념 복습 보기":"다음 문항 →",()=>{
      coreQuizState=advanceCoreQuiz(coreQuizState);renderCoreQuiz();
-     (root.querySelector(".core-quiz-answer")||root.querySelector(".core-quiz-primary"))?.focus();
+     focusLearning(hasCaseDepth()?root.querySelector(".core-quiz-question")||root.querySelector(".core-quiz-score"):root.querySelector(".core-quiz-answer")||root.querySelector(".core-quiz-primary"));
    },"core-quiz-next core-quiz-primary"));
- }else root.append(makeElement("p","core-quiz-instruction","답을 선택하면 선택지 전체의 간결한 해설과 근거가 나타나. 실제 시뮬레이터 수치는 변하지 않아."));
+ }else root.append(makeElement("p","core-quiz-instruction",hasCaseDepth()?"선택지를 누르면 바로 제출돼. 제출 후 정답과 근거를 확인할 수 있어.":"답을 선택하면 선택지 전체의 간결한 해설과 근거가 나타나. 실제 시뮬레이터 수치는 변하지 않아."));
 }
 
+/* V3.3: independent advanced assessment; old fixture and Boyacto have no root. */
+let advancedCoreState=null;
+function syncCoreReturnButtons(){
+ const detail=document.body.dataset.wb3Level==="detail"&&Boolean(document.getElementById("advanced-quiz-root"));
+ document.querySelectorAll(".core-return-button").forEach(button=>{button.hidden=detail?!advancedCoreState:!coreQuizState;button.textContent=detail?"심화 형성평가로 돌아가기 →":"학습 확인으로 돌아가기 →";});
+}
+document.addEventListener("wb3-level-change",()=>{syncCoreReturnButtons();if(learningProgressReady)updateReviewActions();});
+function renderAdvancedCore(){
+ const root=document.getElementById("advanced-quiz-root");if(!root)return;
+ updateLearningProgress();syncCoreReturnButtons();root.replaceChildren();
+ root.append(makeElement("h3","wb5-advanced-title","심화 형성평가"),makeElement("p","core-quiz-scope","6문항 · 상황 해석과 판단 근거 · 가상 상황 · 전문가 감수 전"));
+ const button=(label,handler,css="core-quiz-primary")=>quizButton(label,handler,css);
+ if(!advancedCoreState){
+  root.append(makeElement("p","core-quiz-instruction","기초 평가와 별도 기록해. 모드를 바꿔도 진행 상태는 유지되고 새로고침하면 초기화돼."));
+  root.append(button("심화 6문항 시작",()=>{advancedCoreState=startAdvancedCore();renderAdvancedCore();root.querySelector(".wb5-advanced-answer")?.focus();}));
+  return;
+ }
+ const state=advancedCoreState,score=scoreAdvancedCore(state);
+ if(state.done){
+  root.append(makeElement("p","core-quiz-score","심화 완료 · "+score.correct+" / "+score.total+"문항 · 형성학습 참고"));
+   for(const [i,q] of ADVANCED_CORE_QUESTIONS.entries()){
+    const row=makeElement("details","wb5-advanced-result");
+    row.append(makeElement("summary",null,(i+1)+". "+CORE_LESSONS.find(l=>l.id===q.conceptId).title+" · "+(state.answers[i]===q.answer?"정답":"복습 필요")),makeElement("p",null,q.stem),makeElement("p",null,"내 선택: "+q.options[state.answers[i]]),makeElement("p",null,"정답: "+q.options[q.answer]),makeElement("p",null,q.rationale));
+    row.append(button("관련 개념 복습",()=>openCoreConcept(q.conceptId),"core-quiz-secondary"));root.append(row);
+   }
+   root.append(button("파형 LAB으로 이동 →",()=>navigateLearning("lab")),button("CASE로 적용하기 →",()=>navigateLearning("case"),"core-quiz-secondary"));
+  root.append(button("심화 평가 다시 풀기",()=>{advancedCoreState=startAdvancedCore();renderAdvancedCore();root.querySelector(".wb5-advanced-answer")?.focus();}));
+  return;
+ }
+ const q=ADVANCED_CORE_QUESTIONS[state.index],answered=state.answers.length>state.index;
+ root.append(makeElement("p","core-quiz-progress","심화 "+(state.index+1)+" / "+score.total));
+ const meter=makeElement("progress","core-quiz-meter");meter.max=score.total;meter.value=state.answers.length;meter.setAttribute("aria-label","심화 평가 완료 문항");root.append(meter);
+ root.append(makeElement("h4","core-quiz-question",q.stem));
+ const choices=makeElement("div","core-quiz-options");
+ for(const [i,label] of q.options.entries()){
+  const choice=button(String.fromCharCode(65+i)+". "+label,()=>{advancedCoreState=chooseAdvancedCore(advancedCoreState,i);renderAdvancedCore();focusLearning(root.querySelector(".core-quiz-feedback"));},"core-quiz-answer wb5-advanced-answer");
+  choice.disabled=answered;if(answered&&state.answers[state.index]===i){choice.classList.add("selected");choice.setAttribute("aria-pressed","true");}choices.append(choice);
+ }
+ root.append(choices);
+ if(!answered)root.append(makeElement("p","core-quiz-instruction","선택지를 누르면 바로 제출돼."));
+ if(answered){
+  const feedback=makeElement("section","core-quiz-feedback");feedback.setAttribute("role","status");
+  feedback.dataset.outcome=state.answers[state.index]===q.answer?"correct":"review";
+  feedback.append(makeElement("strong",null,state.answers[state.index]===q.answer?"답안 제출 완료 · 정답":"답안 제출 완료 · 복습 필요"),makeElement("p","wb7-selected-answer","내 선택: "+q.options[state.answers[state.index]]),makeElement("p","wb7-correct-answer","정답: "+q.options[q.answer]),makeElement("p",null,q.rationale));
+  quizSources(feedback,q.sourceIds);root.append(feedback);
+  root.append(button(state.index===score.total-1?"심화 결과 보기":"다음 문항 →",()=>{advancedCoreState=advanceAdvancedCore(advancedCoreState);renderAdvancedCore();focusLearning(root.querySelector(".core-quiz-question")||root.querySelector(".core-quiz-score"));},"core-quiz-primary wb5-advanced-next"));
+ }
+}
+renderAdvancedCore();
 coreTab.addEventListener("click",()=>showSideTab("core"));
 extraLearning.addEventListener("toggle",()=>{
   // When learners collapse advanced navigation, never strand them in a hidden-tab view.

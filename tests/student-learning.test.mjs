@@ -44,3 +44,15 @@ test("software revision comparison is appropriately unverified and links to manu
  assert.match(DEVICE_VERSION_REVIEW.versionSpecificExample,/8\.4\.4\.3/);
  for(const link of DEVICE_VERSION_REVIEW.sourceLinks)assert.match(link.url,/^https:\/\//);
 });
+
+import {startCoreQuiz} from "../src/core-quiz.js";
+import {V33_CORE_LESSONS,V33_CORE_LESSON_EXTRAS,ADVANCED_CORE_QUESTIONS,startAdvancedCore,chooseAdvancedCore,advanceAdvancedCore,scoreAdvancedCore} from "../src/learning-v33.js";
+test("six examples separate illustration from cautions and model contracts",()=>{
+ for(const lesson of V33_CORE_LESSONS){const ex=V33_CORE_LESSON_EXTRAS[lesson.id];assert.ok(ex.example.length>10);assert.doesNotMatch(ex.example,/예측하지|실제 측정치를 산출하지|설정 변경 뒤 측정된 결과가 아니|실제 환자 데이터로 연결하지|SpO₂ 40%나 PaO₂/);}
+});
+test("advanced formative bank has six sourced scenarios and independent gated state",()=>{
+ assert.equal(ADVANCED_CORE_QUESTIONS.length,6);assert.equal(new Set(ADVANCED_CORE_QUESTIONS.map(q=>q.conceptId)).size,6);
+ const basic=startCoreQuiz();let s=startAdvancedCore();assert.throws(()=>advanceAdvancedCore(s));
+ for(const q of ADVANCED_CORE_QUESTIONS){assert.equal(q.options.length,3);assert.ok(q.sourceIds.every(id=>CORE_SOURCES[id]));s=chooseAdvancedCore(s,q.answer);assert.throws(()=>chooseAdvancedCore(s,q.answer));s=advanceAdvancedCore(s);}
+ assert.equal(s.done,true);assert.deepEqual(scoreAdvancedCore(s),{correct:6,total:6});assert.deepEqual(basic,startCoreQuiz());assert.throws(()=>advanceAdvancedCore(s));
+});
