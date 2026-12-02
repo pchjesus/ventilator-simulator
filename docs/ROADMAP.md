@@ -1,3 +1,11 @@
+## 최신 승인 로드맵 (2026-12-02)
+
+**운영:** Workbench V3.4.1 · main `ce1d9e6006dc439b61b1cd9a8fac50e554db8478` · [정확한 main CI #285 성공](https://github.com/pchjesus/ventilator-simulator/actions/runs/46830445302) · [Pages 배포 성공](https://github.com/pchjesus/ventilator-simulator/actions/runs/46830441554).
+
+**현재 개발 기준:** [V3.4.1 이후 확정 로드맵 전문](ROADMAP_V3_POST_341.md), [새 채팅 인수인계](NEW_CHAT_V3_POST_341.md). U1 **Boyacto 이동 보호 A**, U2 **인쇄형 worksheet.html A**, U3 **V4.0은 V3.8 이후 결정**으로 확정. 현재는 계획·UX 승인 단계이며 V3.4.2~V4.0이 구현/배포된 것은 아님. 아래 v0.x 표는 **당시 개발 이력으로 보존**한다.
+
+---
+
 > **v0.6.0 B+ 통합 RC 업데이트 (2026-10-15):** 기존 v0.5.5 자료·감사와 v0.6.0 통합·QA를 하나의 기능 릴리스로 묶는 제안에 따라 [Draft PR #35](https://github.com/pchjesus/ventilator-simulator/pull/35) 개발 중. v0.5.5가 별도 출시됐다는 의미가 아니다. 교수자 문서/콘텐츠 감사/형식 중립 활동지 원고·권장 동선을 작성했으며 학생 배포 형식(A/B)과 독립 학습실 이동 정책(A/B)은 아직 미승인. 최종 릴리스와 임상 승인 이전까지 v0.5.4 유지.
 
 > **v0.5.4 D5-A implementation (2026-10-15):** Added per-LAB prediction and interpretation gates and 6 new **non-scored** questions (3 LABs × 2). Existing v0.5.3 common-axis waveform is visible only after prediction feedback and an explicit observation action; SVG title/desc and FiO₂ overlap/result notes are gated too. Independent per-LAB RAM and explicit only-selected restart preserve CORE/CASE/PB980 reference UI. [Implementation and regression contract](V0.5.4_D5_IMPLEMENTATION.md), [PR #28](https://github.com/pchjesus/ventilator-simulator/pull/28). Expert clinical/physical mobile/screen reader/actual patient/PB980 validation remain pending. Next: v0.5.5 separate answer-free student worksheet + pending teacher guide/content provenance audit, then v0.6.0 integrated UX/release review.
