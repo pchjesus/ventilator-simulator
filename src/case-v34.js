@@ -226,7 +226,7 @@ export function createCaseDepthController(onChange){
  const el=(tag,cls,copy)=>{const node=document.createElement(tag);if(cls)node.className=cls;if(copy!==undefined)node.textContent=copy;return node;};
  const button=(copy,fn,cls)=>{const b=el("button",cls,copy);b.type="button";b.addEventListener("click",fn);return b;};
  const status=id=>!sessions.has(id)?"시작 전":sessions.get(id).done?"완료":(sessions.get(id).index+1)+"/3 단계";
- const refresh=selector=>{onChange();const target=document.querySelector(selector);if(target){if(!target.matches("button,input,textarea,a,summary,[tabindex]"))target.tabIndex=-1;target.focus({preventScroll:true});target.scrollIntoView({block:"center",behavior:"auto"});}};
+ const refresh=selector=>{onChange();const target=document.querySelector(selector);if(target){if(!target.matches("button,input,textarea,a,summary,[tabindex]"))target.tabIndex=-1;target.focus({preventScroll:true});const heading=target.matches(".case-feedback")?target.querySelector("strong")||target:target;heading.scrollIntoView({block:"center",behavior:"auto"});}};
  const open=(id,restart=false)=>{if(restart||!sessions.has(id))sessions.set(id,startCaseDepth(id));if(restart)notes.delete(id);active=id;};
  const close=()=>{active=null;};
  function render(root){

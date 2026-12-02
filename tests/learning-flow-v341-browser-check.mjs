@@ -9,7 +9,7 @@ try{
   await p.goto("http://127.0.0.1:8077/",{waitUntil:"networkidle"});
   const jump=async n=>p.locator('[data-learning-jump="'+n+'"]').click();
   const view=async n=>{assert.equal(await p.locator("body").getAttribute("data-lesson-view"),n);assert.equal(await p.locator('[data-learning-jump="'+n+'"]').getAttribute("aria-current"),"step");};
-  const inView=async loc=>{const b=await loc.boundingBox();assert.ok(b&&b.y+b.height>0&&b.y<height,"feedback in viewport "+width+" "+JSON.stringify(b));};
+  const inView=async loc=>{const b=await loc.boundingBox();assert.ok(b&&b.y>=0&&b.y+b.height<=height,"feedback heading in viewport "+width+" "+JSON.stringify(b));};
   const device=await p.locator("#settings").textContent(),monitor=await p.locator("#monitor").textContent();
   await jump("lab");await p.locator("#lab-start").click();
   for(const id of ["peep","rate","fio2"]){
@@ -35,19 +35,19 @@ try{
    assert.equal(await p.locator(".wb4-lab-track li[data-done=true]").count(),4);
    await p.locator("#lab-final-review .learning-next-actions button").first().click();await view("concepts");
    assert.ok(await p.locator('[data-concept-id="'+id+'"]').evaluate(e=>e.open));
-   await jump("lab");assert.ok(await p.locator("#lab-final-review").isVisible());
+   await p.locator("#lab-study-return").click();await view("lab");assert.ok(await p.locator("#lab-final-review").isVisible());
   }
   await p.locator("#lab-exit").click();await p.locator("#lab-start").click();
   assert.equal(await p.locator('[data-lab-experiment="fio2"]').getAttribute("aria-pressed"),"true");
   assert.ok(await p.locator("#lab-final-review").isVisible());
   await p.locator("#lab-final-review .learning-next-actions button").last().click();await view("case");
   await p.locator('[data-case-id="orientation"] .wb6-basic-entry').click();
-  await p.locator(".case-answer").first().click();await inView(p.locator(".case-feedback"));assert.match(await p.locator(".case-feedback strong").textContent(),/제출 완료/);
-  await jump("quiz");await p.locator("#core-quiz-root .core-quiz-primary").first().click();await p.locator("#core-quiz-root .core-quiz-answer").first().click();await inView(p.locator("#core-quiz-root .core-quiz-feedback"));
+  await p.locator(".case-answer").first().click();await inView(p.locator(".case-feedback strong").first());assert.match(await p.locator(".case-feedback strong").textContent(),/제출 완료/);
+  await jump("quiz");await p.locator("#core-quiz-root .core-quiz-primary").first().click();await p.locator("#core-quiz-root .core-quiz-answer").first().click();await inView(p.locator("#core-quiz-root .core-quiz-feedback strong").first());
   await p.locator('#core-quiz-root [data-wb-lesson-target="concepts"]').click();await view("concepts");
   await p.locator('.core-concept[open] .core-return-button').first().click();await view("quiz");assert.ok(await p.locator("#core-quiz-root .core-quiz-feedback").isVisible());
-  await p.locator('[data-wb3-level="detail"]').click();await p.locator("#advanced-quiz-root .core-quiz-primary").first().click();await p.locator(".wb5-advanced-answer").first().click();await inView(p.locator("#advanced-quiz-root .core-quiz-feedback"));
-  await jump("case");await p.locator(".case-back").first().click();await p.locator('[data-case-id="mas-neonate"] .wb6-advanced-entry').click();await p.locator(".wb6-case-answer").first().click();await inView(p.locator(".case-feedback"));
+  await p.locator('[data-wb3-level="detail"]').click();await p.locator("#advanced-quiz-root .core-quiz-primary").first().click();await p.locator(".wb5-advanced-answer").first().click();await inView(p.locator("#advanced-quiz-root .core-quiz-feedback strong").first());
+  await jump("case");await p.locator(".case-back").first().click();await p.locator('[data-case-id="mas-neonate"] .wb6-advanced-entry').click();await p.locator(".wb6-case-answer").first().click();await inView(p.locator(".case-feedback strong").first());
   assert.equal(await p.locator("#settings").textContent(),device);assert.equal(await p.locator("#monitor").textContent(),monitor);
   assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+3));assert.deepEqual(errors,[]);
   await p.close();

@@ -317,6 +317,13 @@ function updateLearningProgress(){
  const ca=!cases.length?"시작 전":cDone===4?"4/4 완료":"완료 "+cDone+"/4 · 진행 "+(cases.length-cDone);
  const depth=hasCaseDepth()?" · 심화 CASE: "+caseDepth.completed()+"/4 완료 · 진행 "+(caseDepth.started()-caseDepth.completed()):"";
  document.getElementById("learning-progress-status").textContent="CORE: "+core+" · LAB: "+lab+" · CASE: "+ca+depth+" · 개념 열람은 완료로 계산하지 않아.";
+ updateReviewActions();
+}
+function updateReviewActions(){
+ if(!hasCaseDepth())return;
+ const detail=document.body.dataset.wb3Level==="detail",quiz=detail?advancedCoreState:coreQuizState;
+ const labels={quiz:[detail?"심화 형성평가":"기본 형성평가",!quiz?"시작하기":quiz.done?"결과·오개념 복습":"이어 하기"],lab:["파형 LAB",labSessions.size?([...labSessions.values()].every(s=>s.phase==="completed")&&labSessions.size===3?"3개 실습 결과 보기":"실습 이어 하기 / 결과 보기"):"실습 시작하기"],case:[detail?"CASE · 기본/심화":"기본 CASE",caseSessions.size||caseDepth.started()?"사례 이어 하기 / 결과 보기":"사례 선택하기"]};
+ for(const b of document.querySelectorAll("#learning-review [data-review-target]")){const label=labels[b.dataset.reviewTarget];if(!label)continue;const title=makeElement("span","wb7-review-title",label[0]),status=makeElement("small","wb7-review-status",label[1]);b.replaceChildren(title,status);}
 }
 // V3.4.1: route projection and feedback visibility, not session ownership.
 function projectLessonView(view){document.dispatchEvent(new CustomEvent("wb-lesson-view",{detail:view}));}
@@ -324,7 +331,9 @@ function focusLearning(target){
  if(!target)return;
  if(!document.getElementById("advanced-quiz-root")){target.focus();return;}
  if(!target.matches("button,input,textarea,a,summary,[tabindex]"))target.tabIndex=-1;
- target.focus({preventScroll:true});target.scrollIntoView({block:"center",behavior:"auto"});
+ target.focus({preventScroll:true});
+ const heading=target.matches(".core-quiz-feedback,.case-feedback")?target.querySelector("strong")||target:target;
+ heading.scrollIntoView({block:"center",behavior:"auto"});
 }
 // Navigation is projection only; never marks progress or resets the three engines.
 function navigateLearning(type){
@@ -332,6 +341,7 @@ function navigateLearning(type){
  if(!id)return;
  selectStudyArea(type==="case"?"clinical":"learning");
  projectLessonView(type);
+ const labReturn=document.getElementById("lab-study-return");if(labReturn)labReturn.hidden=true;
  const target=document.getElementById(id);
  if(target){
   target.scrollIntoView({block:"start",behavior:"auto"});
@@ -1041,6 +1051,7 @@ function appendCaseActionReview(root,scenario){
 function openCaseRelatedLearning(id){
  if(!caseState)return;
  caseLearningReturnAvailable=true;
+ const labReturn=document.getElementById("lab-study-return");if(labReturn)labReturn.hidden=true;
  showSideTab("core");projectLessonView("concepts");
  const back=document.getElementById("case-study-return");
  back.hidden=false;
@@ -1054,7 +1065,7 @@ function returnToCaseFromLearning(){
  caseLearningReturnAvailable=false;
  document.getElementById("case-study-return").hidden=true;
  renderCase();showSideTab("case");
- focusLearning(document.querySelector(".case-action-result")||document.querySelector(".case-feedback")||document.querySelector(".case-back"));
+ focusLearning(document.querySelector(".case-action-result")||document.querySelector(hasCaseDepth()?".case-feedback":".case-next")||document.querySelector(".case-back"));
 }
 
 function renderCase(){
@@ -1206,6 +1217,10 @@ function renderCoreLearning(){
   const caseReturn=caseButton("← 진행하던 CASE로 돌아가기",returnToCaseFromLearning,"case-study-return");
   caseReturn.id="case-study-return";caseReturn.hidden=!caseLearningReturnAvailable;
   root.append(caseReturn);
+  if(hasCaseDepth()){
+   const labReturn=caseButton("← 진행하던 LAB으로 돌아가기",()=>{labReturn.hidden=true;navigateLearning("lab");focusLearning(document.getElementById("lab-final-review").querySelector("h4")||document.getElementById("lab-phase-status"));},"case-study-return wb7-lab-return");
+   labReturn.id="lab-study-return";labReturn.hidden=true;root.append(labReturn);
+  }
   if(coreAudit.problems.length){
     root.append(makeElement("p","core-audit-error","학습 콘텐츠 검사 실패: "+coreAudit.problems.join(", ")));
     return;
@@ -1462,7 +1477,7 @@ function renderWaveLab(){
   }
   const next=makeElement("div","learning-next-actions");
   const concept=quizButton(hasCaseDepth()?"관련 "+exp.label+" 개념 복습 →":"핵심 개념 복습",()=>{
-   if(hasCaseDepth())openCoreConcept(exp.id);else navigateLearning("concepts");
+   if(hasCaseDepth())openCoreConcept(exp.id,true);else navigateLearning("concepts");
   },"core-quiz-secondary","concepts");
   const caseLink=quizButton("CASE 학습으로 이동 →",()=>{
    navigateLearning("case");
@@ -1551,7 +1566,8 @@ function quizButton(label,handler,css="",lessonView=null){
  button.addEventListener("click",handler);
  return button;
 }
-function openCoreConcept(conceptId){
+function openCoreConcept(conceptId,fromLab=false){
+ const labReturn=document.getElementById("lab-study-return");if(labReturn)labReturn.hidden=!fromLab;
  showSideTab("core");projectLessonView("concepts");
  const card=document.querySelector('.core-concept[data-concept-id="'+conceptId+'"]');
  if(!card)return;
@@ -1704,7 +1720,7 @@ function syncCoreReturnButtons(){
  const detail=document.body.dataset.wb3Level==="detail"&&Boolean(document.getElementById("advanced-quiz-root"));
  document.querySelectorAll(".core-return-button").forEach(button=>{button.hidden=detail?!advancedCoreState:!coreQuizState;button.textContent=detail?"심화 형성평가로 돌아가기 →":"학습 확인으로 돌아가기 →";});
 }
-document.addEventListener("wb3-level-change",syncCoreReturnButtons);
+document.addEventListener("wb3-level-change",()=>{syncCoreReturnButtons();if(learningProgressReady)updateReviewActions();});
 function renderAdvancedCore(){
  const root=document.getElementById("advanced-quiz-root");if(!root)return;
  updateLearningProgress();syncCoreReturnButtons();root.replaceChildren();

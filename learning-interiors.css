@@ -483,3 +483,7 @@ body.workbench-v3.wb4-interiors #learning-panel .wb4-lab-track li[data-done="tru
 
 body.workbench-v3.wb4-interiors #learning-panel .wb7-note-status{font-size:12px!important;line-height:1.5;color:#426674!important;margin:4px 0 10px!important}
 body.workbench-v3.wb4-interiors #learning-panel .wb5-advanced-result summary{cursor:pointer;font-weight:700;padding:6px 0}
+
+body.workbench-v3.wb4-interiors #learning-panel .wb7-lab-return{grid-column:1/-1;justify-self:start}
+body.workbench-v3.wb4-interiors #learning-panel .learning-review-actions .wb7-review-title{display:block;font-weight:800}
+body.workbench-v3.wb4-interiors #learning-panel .learning-review-actions .wb7-review-status{display:block;font-weight:600;color:#466875;font-size:11px;line-height:1.4;margin-top:4px}
