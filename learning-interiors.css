@@ -5,15 +5,11 @@ body.workbench-v3.wb4-interiors{
   --wb4-subtle:#f4f8f9;--wb4-accent:#146579;--wb4-tint:#e8f4f5;
   --wb4-radius:12px;
 }
-body.workbench-v3.wb4-interiors[data-lesson-view="quiz"]{--wb4-accent:#3d587d;--wb4-tint:#edf1f7}
-body.workbench-v3.wb4-interiors[data-lesson-view="lab"]{--wb4-accent:#147769;--wb4-tint:#eaf6f0}
-body.workbench-v3.wb4-interiors[data-lesson-view="case"]{--wb4-accent:#7b5935;--wb4-tint:#fbf5e8}
-body.workbench-v3.wb4-interiors[data-lesson-view="review"]{--wb4-accent:#476b70;--wb4-tint:#edf5f3}
 body.workbench-v3.wb4-interiors #learning-panel{
   --v3-sea:#14596a;letter-spacing:normal;
 }
 body.workbench-v3.wb4-interiors #learning-panel>section[role="tabpanel"]{
-  background:linear-gradient(180deg,#f9fbfb,#fff 160px)!important;
+  background:#fff!important;
   padding:14px clamp(12px,1.15vw,19px) 28px!important;
   overscroll-behavior:contain;
 }
@@ -403,3 +399,24 @@ body.workbench-v3.wb4-interiors #learning-panel #learning-review>#learning-revie
  margin:-1px!important;overflow:hidden!important;clip-path:inset(50%)!important;white-space:nowrap!important;
 }
 body.workbench-v3.wb4-interiors #learning-panel #core-labs>p:first-of-type{display:none!important}
+
+/* V3.3: Atlas v1.3 / SRC-31 — single action surface, semantic states preserved. */
+body.workbench-v3.wb4-interiors{--wb5-action:#185768;--wb5-line:#b6cbd0;--wb5-text:#284852}
+body.workbench-v3.wb4-interiors #learning-panel .wb4-pane-lead{background:#fff;border:0;border-bottom:1px solid var(--wb5-line);border-radius:0;padding:8px 0 12px}
+body.workbench-v3.wb4-interiors #learning-panel .wb4-lead-mark{display:none}
+body.workbench-v3.wb4-interiors #learning-panel :is(.core-concept,.case-card,.core-quiz-question,.case-question,.learning-review-actions button){box-shadow:none!important;border-radius:8px!important}
+body.workbench-v3.wb4-interiors #learning-panel :is(.core-quiz-question,.case-question){border:1px solid var(--wb5-line)!important;background:#fff!important}
+body.workbench-v3.wb4-interiors #learning-panel :is(.core-quiz-primary,.case-primary,#lab-start,#lab-to-observation,#lab-to-interpret,#lab-to-review,.lab-options button[aria-pressed="true"],.lab-graph-options button[aria-pressed="true"],.learning-quick-nav a[data-wb-active="true"]){background:var(--wb5-action)!important;border-color:var(--wb5-action)!important;color:#fff!important;box-shadow:none!important;background-image:none!important}
+body.workbench-v3.wb4-interiors :is(.wb3-level button[aria-pressed="true"],.wb3-layout-menu button[aria-pressed="true"],#wb3-mobile-switch){background:var(--wb5-action)!important;border-color:var(--wb5-action)!important;color:#fff!important;box-shadow:none!important;background-image:none!important}
+body.workbench-v3.wb4-interiors #learning-panel :is(.core-quiz-answer,.case-answer){box-shadow:none!important;background-image:none!important}
+body.workbench-v3.wb4-interiors #learning-panel :is(.core-quiz-answer,.case-answer).selected{background:#e5eff1!important;border:2px solid var(--wb5-action)!important;color:#183f4b!important;box-shadow:none!important}
+body.workbench-v3.wb4-interiors #learning-panel .wb4-choice-index,
+body.workbench-v3.wb4-interiors #learning-panel .core-quiz-answer.selected .wb4-choice-index{background:transparent!important;color:inherit!important;border:0!important;border-radius:0!important}
+body.workbench-v3.wb4-interiors #learning-panel .wb4-lab-track li[aria-current="step"]{background:var(--wb5-action)!important;color:white!important;border-color:var(--wb5-action)!important;box-shadow:none!important}
+body.workbench-v3.wb4-interiors #learning-panel .core-concept-header::before{background:transparent;color:#466875}
+body.workbench-v3.wb4-interiors #learning-panel .core-observation{background:transparent;padding:3px 0!important;color:#365964!important;font-size:12.5px!important}
+body.workbench-v3.wb4-interiors #learning-panel .core-concept-body>p{grid-template-columns:1fr!important;gap:3px;padding:9px 0!important;font-size:13px!important;line-height:1.65!important}
+body.workbench-v3.wb4-interiors #learning-panel .core-concept-body>p strong{font-size:12px!important;color:var(--wb5-text)!important}
+body.workbench-v3.wb4-interiors #learning-panel .core-concept-body>p[data-learning-role="caution"]{border-bottom:1px solid var(--wb5-line);color:#614b32}
+body.workbench-v3.wb4-interiors #learning-panel .core-concept-body>p[data-learning-role="model"]{display:grid!important;color:#52676d;font-size:12px!important}
+body.workbench-v3.wb4-interiors[data-wb3-level="basic"] #learning-panel .core-concept-body>p[data-learning-role="principle"]{display:none!important}

@@ -1184,15 +1184,16 @@ function renderCoreLearning(){
     const body=makeElement("div","core-concept-body");
     const extras=CORE_LESSON_EXTRAS[item.id];
     const content=[
-      ["쉬운 정의",item.key+". "+item.meaning],
-      ["작동 원리·의미",extras.principle],
-      ["실제 간호 관찰",item.observe],
-      ["흔한 오개념과 주의",item.caution],
+      ["쉬운 정의",item.meaning],
       ["간단한 예시",extras.example],
+      ["실제 간호 관찰",item.observe],
+      ["오개념과 주의",item.caution],
+      ["작동 원리·의미",extras.principle],
       ["이 앱의 자료 구분",item.simulator]
     ];
     for(const [label,text] of content){
       const p=makeElement("p",null,null);
+      p.dataset.learningRole=({"쉬운 정의":"definition","간단한 예시":"example","실제 간호 관찰":"observation","오개념과 주의":"caution","작동 원리·의미":"principle","이 앱의 자료 구분":"model"})[label];
       p.append(makeElement("strong",null,label+" · "),document.createTextNode(text));
       body.append(p);
     }
