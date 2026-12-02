@@ -12,7 +12,7 @@ import {startCase,chooseCaseAnswer,advanceCase,caseScore} from "./case-engine.js
 import {auditCaseBank,evidenceKindLabel} from "./case-quality.js";
 import {ALARM_LESSONS,DISPLAY_CATEGORIES,DEVICE_EDUCATION_SOURCES,DEVICE_VERSION_REVIEW,termsForCategory,findAlarmLesson,evaluateAlarmChoice,auditDeviceEducation} from "./device-learning.js";
 import {CORE_LESSONS,CORE_SOURCES,CORE_LESSON_EXTRAS,STUDENT_GLOSSARY,ESSENTIAL_SETTING_IDS,auditCoreLearning} from "./student-learning.js";
-import {CORE_QUESTIONS,CORE_QUIZ_REVIEW,CORE_QUIZ_VERSION,CORE_QUIZ_SOURCES,CORE_REVIEW_GUIDE,auditCoreQuiz,startCoreQuiz,chooseCoreAnswer,advanceCoreQuiz,scoreCoreQuiz} from "./core-quiz.js";
+import {CORE_QUESTIONS,CORE_QUIZ_REVIEW,CORE_QUIZ_VERSION,CORE_QUIZ_SOURCES,CORE_REVIEW_GUIDE,auditCoreQuiz,startCoreQuiz,chooseCoreAnswer,advanceCoreQuiz,scoreCoreQuiz,ADVANCED_CORE_QUESTIONS,startAdvancedCore,chooseAdvancedCore,advanceAdvancedCore,scoreAdvancedCore} from "./core-quiz.js";
 const settingsContainer = document.getElementById("settings");
 const monitor = document.getElementById("monitor");
 const status = document.getElementById("status");
@@ -315,7 +315,7 @@ function updateLearningProgress(){
 }
 // Navigation is projection only; never marks progress or resets the three engines.
 function navigateLearning(type){
- const id=({concepts:"core-learning-content",quiz:"core-quiz-root",lab:"core-labs",case:"panel-case",review:"learning-review"})[type];
+ const id=({concepts:"core-learning-content",quiz:document.body.dataset.wb3Level==="detail"&&document.getElementById("advanced-quiz-root")?"advanced-quiz-root":"core-quiz-root",lab:"core-labs",case:"panel-case",review:"learning-review"})[type];
  if(!id)return;
  selectStudyArea(type==="case"?"clinical":"learning");
  const target=document.getElementById(id);
@@ -1633,6 +1633,43 @@ function renderCoreQuiz(){
  }else root.append(makeElement("p","core-quiz-instruction","답을 선택하면 선택지 전체의 간결한 해설과 근거가 나타나. 실제 시뮬레이터 수치는 변하지 않아."));
 }
 
+/* V3.3: independent advanced assessment; old fixture and Boyacto have no root. */
+let advancedCoreState=null;
+function renderAdvancedCore(){
+ const root=document.getElementById("advanced-quiz-root");if(!root)return;
+ root.replaceChildren();
+ root.append(makeElement("h3","wb5-advanced-title","심화 형성평가"),makeElement("p","core-quiz-scope","6문항 · 상황 해석과 판단 근거 · 가상 상황 · 전문가 감수 전"));
+ const button=(label,handler,css="core-quiz-primary")=>quizButton(label,handler,css);
+ if(!advancedCoreState){
+  root.append(makeElement("p","core-quiz-instruction","기초 평가와 별도 기록해. 모드를 바꿔도 진행 상태는 유지되고 새로고침하면 초기화돼."));
+  root.append(button("심화 6문항 시작",()=>{advancedCoreState=startAdvancedCore();renderAdvancedCore();root.querySelector(".wb5-advanced-answer")?.focus();}));
+  return;
+ }
+ const state=advancedCoreState,score=scoreAdvancedCore(state);
+ if(state.done){
+  root.append(makeElement("p","core-quiz-score","심화 완료 · "+score.correct+" / "+score.total+"문항 · 형성학습 참고"));
+  for(const [i,q] of ADVANCED_CORE_QUESTIONS.entries())root.append(makeElement("p","wb5-advanced-result",(i+1)+". "+CORE_LESSONS.find(l=>l.id===q.conceptId).title+" · "+(state.answers[i]===q.answer?"개념 확인":"복습 필요")));
+  root.append(button("심화 평가 다시 풀기",()=>{advancedCoreState=startAdvancedCore();renderAdvancedCore();root.querySelector(".wb5-advanced-answer")?.focus();}));
+  return;
+ }
+ const q=ADVANCED_CORE_QUESTIONS[state.index],answered=state.answers.length>state.index;
+ root.append(makeElement("p","core-quiz-progress","심화 "+(state.index+1)+" / "+score.total));
+ const meter=makeElement("progress","core-quiz-meter");meter.max=score.total;meter.value=state.answers.length;meter.setAttribute("aria-label","심화 평가 완료 문항");root.append(meter);
+ root.append(makeElement("h4","core-quiz-question",q.stem));
+ const choices=makeElement("div","core-quiz-options");
+ for(const [i,label] of q.options.entries()){
+  const choice=button(String.fromCharCode(65+i)+". "+label,()=>{advancedCoreState=chooseAdvancedCore(advancedCoreState,i);renderAdvancedCore();root.querySelector(".wb5-advanced-next")?.focus();},"core-quiz-answer wb5-advanced-answer");
+  choice.disabled=answered;if(answered&&state.answers[state.index]===i){choice.classList.add("selected");choice.setAttribute("aria-pressed","true");}choices.append(choice);
+ }
+ root.append(choices);
+ if(answered){
+  const feedback=makeElement("section","core-quiz-feedback");feedback.setAttribute("role","status");
+  feedback.append(makeElement("strong",null,state.answers[state.index]===q.answer?"개념 확인":"복습 필요"),makeElement("p",null,"적절한 판단: "+q.options[q.answer]),makeElement("p",null,q.rationale));
+  quizSources(feedback,q.sourceIds);root.append(feedback);
+  root.append(button(state.index===score.total-1?"심화 결과 보기":"다음 문항 →",()=>{advancedCoreState=advanceAdvancedCore(advancedCoreState);renderAdvancedCore();(root.querySelector(".wb5-advanced-answer")||root.querySelector(".core-quiz-primary"))?.focus();},"core-quiz-primary wb5-advanced-next"));
+ }
+}
+renderAdvancedCore();
 coreTab.addEventListener("click",()=>showSideTab("core"));
 extraLearning.addEventListener("toggle",()=>{
   // When learners collapse advanced navigation, never strand them in a hidden-tab view.

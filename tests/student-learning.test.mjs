@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {PARAMETERS,MONITOR_REFERENCE} from "../src/sim-model.js";
-import {CORE_LESSONS,CORE_SOURCES,ESSENTIAL_SETTING_IDS,ADVANCED_SETTING_IDS,auditCoreLearning} from "../src/student-learning.js";
+import {CORE_LESSONS,CORE_LESSON_EXTRAS,CORE_SOURCES,ESSENTIAL_SETTING_IDS,ADVANCED_SETTING_IDS,auditCoreLearning} from "../src/student-learning.js";
 import {DEVICE_VERSION_REVIEW} from "../src/device-learning.js";
 
 test("student-first lesson bank has six readable clinically distinct priorities",()=>{
@@ -43,4 +43,15 @@ test("software revision comparison is appropriately unverified and links to manu
  assert.match(DEVICE_VERSION_REVIEW.summary,/확인되지/);
  assert.match(DEVICE_VERSION_REVIEW.versionSpecificExample,/8\.4\.4\.3/);
  for(const link of DEVICE_VERSION_REVIEW.sourceLinks)assert.match(link.url,/^https:\/\//);
+});
+
+import {ADVANCED_CORE_QUESTIONS,startAdvancedCore,chooseAdvancedCore,advanceAdvancedCore,scoreAdvancedCore,startCoreQuiz} from "../src/core-quiz.js";
+test("six examples separate illustration from cautions and model contracts",()=>{
+ for(const lesson of CORE_LESSONS){const ex=CORE_LESSON_EXTRAS[lesson.id];assert.ok(ex.example.length>10);assert.doesNotMatch(ex.example,/예측하지|실제 측정치를 산출하지|설정 변경 뒤 측정된 결과가 아니|실제 환자 데이터로 연결하지|SpO₂ 40%나 PaO₂/);}
+});
+test("advanced formative bank has six sourced scenarios and independent gated state",()=>{
+ assert.equal(ADVANCED_CORE_QUESTIONS.length,6);assert.equal(new Set(ADVANCED_CORE_QUESTIONS.map(q=>q.conceptId)).size,6);
+ const basic=startCoreQuiz();let s=startAdvancedCore();assert.throws(()=>advanceAdvancedCore(s));
+ for(const q of ADVANCED_CORE_QUESTIONS){assert.equal(q.options.length,3);assert.ok(q.sourceIds.every(id=>CORE_SOURCES[id]));s=chooseAdvancedCore(s,q.answer);assert.throws(()=>chooseAdvancedCore(s,q.answer));s=advanceAdvancedCore(s);}
+ assert.equal(s.done,true);assert.deepEqual(scoreAdvancedCore(s),{correct:6,total:6});assert.deepEqual(basic,startCoreQuiz());assert.throws(()=>advanceAdvancedCore(s));
 });

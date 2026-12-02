@@ -420,3 +420,13 @@ body.workbench-v3.wb4-interiors #learning-panel .core-concept-body>p strong{font
 body.workbench-v3.wb4-interiors #learning-panel .core-concept-body>p[data-learning-role="caution"]{border-bottom:1px solid var(--wb5-line);color:#614b32}
 body.workbench-v3.wb4-interiors #learning-panel .core-concept-body>p[data-learning-role="model"]{display:grid!important;color:#52676d;font-size:12px!important}
 body.workbench-v3.wb4-interiors[data-wb3-level="basic"] #learning-panel .core-concept-body>p[data-learning-role="principle"]{display:none!important}
+
+body.workbench-v3.wb4-interiors #learning-panel #advanced-quiz-root{display:none!important}
+body.workbench-v3.wb4-interiors[data-wb3-level="detail"][data-lesson-view="quiz"] #learning-panel #core-quiz-root{display:none!important}
+body.workbench-v3.wb4-interiors[data-wb3-level="detail"][data-lesson-view="quiz"] #learning-panel #advanced-quiz-root{display:block!important;padding:0!important;background:transparent!important;border:0!important;box-shadow:none!important;margin:0!important}
+body.workbench-v3.wb4-interiors #learning-panel .wb5-advanced-title{font-size:18px;line-height:1.4;margin:0 0 8px;color:#183f4b}
+body.workbench-v3.wb4-interiors #learning-panel .wb5-advanced-answer{display:block!important}
+body.workbench-v3.wb4-interiors #learning-panel .wb5-advanced-result{padding:8px 0;border-bottom:1px solid var(--wb5-line);font-size:13px}
+body.workbench-v3.wb4-interiors #learning-panel .wb5-case-recommendation{grid-column:1/-1;margin:0!important;padding:8px 0;border-bottom:1px solid var(--wb5-line);font-size:13px;line-height:1.5;color:var(--wb5-text)}
+body.workbench-v3.wb4-interiors[data-wb3-level="basic"] #learning-panel .wb5-detail-recommendation,
+body.workbench-v3.wb4-interiors[data-wb3-level="detail"] #learning-panel .wb5-basic-recommendation{display:none!important}

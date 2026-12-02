@@ -10,6 +10,9 @@ try{
   p.on("pageerror",e=>errors.push(e.message));
   await p.goto("http://127.0.0.1:8077/",{waitUntil:"networkidle"});
   await p.locator("body.wb4-interiors").waitFor();
+  assert.equal(await p.locator('[data-learning-role="example"]').count(),6);
+  assert.equal(await p.locator('[data-learning-role="caution"]').count(),6);
+  assert.equal(await p.locator("#advanced-quiz-root").isVisible(),false);
   assert.equal(await p.locator("#core-learning-content .core-concept").count(),6,"six concepts "+width);
   assert.equal(await p.locator("#core-learning-content .wb4-pane-lead").count(),1);
   assert.equal(await p.locator("#core-labs .wb4-lab-track li").count(),4);
@@ -68,7 +71,21 @@ try{
    await expectView("quiz");
    assert.equal(await p.locator(".core-quiz-answer").first().isEnabled(),true);
   }
+  const oldQuestion=await p.locator("#core-quiz-root .core-quiz-question").textContent();
   await p.locator('[data-wb3-level="detail"]').click();
+  assert.equal(await p.locator("#core-quiz-root").isVisible(),false);
+  assert.equal(await p.locator("#advanced-quiz-root").isVisible(),true);
+  await p.locator("#advanced-quiz-root .core-quiz-primary").click();
+  const advancedQuestion=await p.locator("#advanced-quiz-root .core-quiz-question").textContent();
+  await p.locator(".wb5-advanced-answer").first().click();
+  await p.locator('[data-wb3-level="basic"]').click();
+  assert.equal(await p.locator("#advanced-quiz-root").isVisible(),false);
+  assert.equal(await p.locator("#core-quiz-root .core-quiz-question").textContent(),oldQuestion);
+  await p.locator('[data-wb3-level="detail"]').click();
+  assert.equal(await p.locator("#advanced-quiz-root .core-quiz-question").textContent(),advancedQuestion);
+  assert.equal(await p.locator(".wb5-advanced-answer").first().isDisabled(),true);
+  assert.equal(await p.locator("#advanced-quiz-root .core-quiz-feedback").isVisible(),true);
+  if(width===1366){await p.screenshot({path:"artifacts/browser/learning-interiors-advanced-1366.png"});for(let i=1;i<6;i++){await p.locator(".wb5-advanced-next").click();await p.locator(".wb5-advanced-answer").first().click();}await p.locator(".wb5-advanced-next").click();assert.equal(await p.locator("#advanced-quiz-root .core-quiz-score").isVisible(),true);}
   await jump("lab");
   await p.locator("#lab-start").click();
   assert.equal(await p.locator("#core-labs .wb4-lab-track li[aria-current=step]").count(),1);

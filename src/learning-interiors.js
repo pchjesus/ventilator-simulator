@@ -14,7 +14,7 @@ import './workbench-v3-entry.js';
   };
   const leading={
     concepts:['01 · 핵심 개념','핵심 정의와 간호 관찰을 함께 익혀. 카드를 누르면 원리·오개념·근거를 더 볼 수 있어.','6 TOPICS'],
-    quiz:['02 · 형성평가','한 문제씩 판단하고, 선택 후 해설에서 판단 근거를 확인해.','10 QUESTIONS'],
+    quiz:['02 · 기본 형성평가','개념과 설정·측정값의 차이를 확인해.','10 QUESTIONS'],
     lab:['03 · 파형 LAB','변화를 예상한 뒤 같은 축에서 기준·실험 파형을 비교해.','4 STAGES'],
     review:['05 · 복습','학습 결과를 확인하고 필요한 단계로 곧바로 돌아갈 수 있어.','REVIEW']
   };
@@ -55,6 +55,11 @@ import './workbench-v3-entry.js';
   }
   function caseDecorate(){
     const root=document.getElementById('case-content');if(!root)return;
+    if(root.querySelector('.case-card')&&!root.querySelector('.wb5-case-recommendation')){
+      const note=make('p','wb5-case-recommendation');
+      note.append(make('span','wb5-basic-recommendation','기본 권장 · CASE 01–02: 관찰과 보고'),make('span','wb5-detail-recommendation','심화 권장 · CASE 03–04: 임상자료와 판단 근거'));
+      root.prepend(note);
+    }
     for(const card of root.querySelectorAll('.case-card:not([data-wb4-ready])')){
       card.dataset.wb4Ready='true';
       const objectives=card.querySelector(':scope>.case-objectives');

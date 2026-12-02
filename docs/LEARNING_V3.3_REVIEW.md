@@ -1,0 +1,9 @@
+# V3.3 — 학습 문구와 단색 조작 체계 / 심화 평가 1차
+
+- V3.2 검증 기준: ab15e9679f41dd18d64e0a4e59d61dcac9266804, CI #274 success. Main/Pages와 Boyacto 유지.
+- 6개 개념에서 정의→예시→관찰→오개념/주의→원리→앱 자료 범위로 분리. 기본에서도 주의와 앱 한계를 확인 가능; 원리는 상세 우선. 고정 모니터를 실측으로 오인하지 않도록 문구 유지.
+- 디자인 깎기 승인 v1.3, SRC-31, SRC-24 참조: 동일 행동은 단색 표면과 동일 강조색, 의미가 있는 상태색 별도. 카드 장식·그림자·색 띠 제거, 파형 색 유지.
+- 기본 10문항 보존, 상세 6문항 별도 가상 상황 판단 평가. 각 세션 RAM 독립, 모드/탭 이동 시 유지, 새로고침 초기화. CASE 01–02 기본/03–04 상세 권장만 표시; 접근/진행/정답 제한 없음. 기존 LAB 미변경. 심화 문항은 AARC 2024 환자–인공호흡기 사정 지침 및 기존 CORE 출처에 근거한 교육적 추론, 전문가 감수 전.
+- 후속: 상세 LAB 관찰 후 해석 과제 및 CASE 심화 임상자료·피드백 설계, 실제 학생/전문가 검토; Boyacto는 별도 작업.
+
+References: https://github.com/pchjesus/design-kkakgi/blob/main/guidelines/universal/Universal_Visual_Design_UI_UX_Guidelines_v1.3.md ; https://github.com/pchjesus/design-kkakgi/blob/main/references/MODERN_UI_CONVENTIONS_CRITIQUE_v0.1_20261119.md ; https://github.com/pchjesus/design-kkakgi/blob/main/references/UI_LIST_PRESENTATION_ATLAS_v0.1_20261112.md ; https://doi.org/10.4187/respcare.12007
