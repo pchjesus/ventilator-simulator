@@ -1,3 +1,12 @@
+## V3.4.2 — 사전 확인 및 검증 관문 (2026-12-02; 릴리스 전)
+
+- **Baseline main SHA:** `f9bcb48c6f31ec2c1ba6332d0e02aa2612aa7d47`. [main CI](https://github.com/pchjesus/ventilator-simulator/actions/runs/46834700771) **SUCCESS**, [Pages 배포 기록](https://github.com/pchjesus/ventilator-simulator/actions/runs/46834699847) **SUCCESS**. 이는 기존 V3.4.1 운영 기준의 자동 검사 결과다.
+- **V3.4.2 변경 검사 (아직 미실행):** 모델 버전/Workbench 릴리스 버전 분리 Node 테스트, 실제 Workbench Chromium 화면 상단·문서 제목·설명서·변경 기록 표시, 11개 viewport, 기존 CORE/LAB/CASE 설정·파형/Boyacto 및 원본 Git blob 잠금, 학생 ZIP 및 HTTP 스모크.
+- **릴리스 판단:** PR 최신 SHA의 FAST/FOCUSED/FULL CI와 패키징 결과를 확인하고, 사용자 승인 후 main/Pages 배포 및 해당 SHA의 새로운 증거를 별도 기록한다. `Pages SUCCESS`만으로 사용자 브라우저에서 실제 접속/조작을 확인했다고 주장하지 않는다.
+- **미실시:** 물리 스마트폰·실물 PB980·실제 간호학생 사용성 파일럿·임상 전문가 감수/의학적 정확성 인증.
+
+---
+
 ## v0.6.0 B+ 보호 검사 확대 (RC)
 - 신규 `tests/content-source-lock-v060.test.mjs`: v0.5.4 기준 원본 source-of-truth 20개 Git blob SHA 검사. 간단한 문항 ID/정답 검사를 넘어 파형 엔진·임상 문구·선지 해설·Boyacto 원본을 감시.
 - 신규 `tests/learning-room-browser-check.mjs`: A/B/C 전환, PEEP 취소/적용, 설정·고정 모니터 분리, 별도 index 복귀 및 320/360/390/700/960/1100/1440px.

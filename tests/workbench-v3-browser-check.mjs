@@ -9,6 +9,19 @@ try{
   const errors=[];page.on("pageerror",error=>errors.push(error.message));
   await page.goto("http://127.0.0.1:8077/",{waitUntil:"networkidle"});
   await page.waitForFunction(()=>document.querySelectorAll("#settings .setting").length===7);
+  assert.equal(await page.locator("#version").textContent(),"V3.4.2");
+  assert.match(await page.title(),/Workbench V3\\.4\\.2/);
+  if(width===1366){
+   await page.locator("#open-manual").click();
+   const manual=await page.locator("#manual-dialog-body").textContent();
+   assert.match(manual,/Workbench V3\\.4\\.2/);
+   assert.match(manual,/v0\\.5\\.4/);
+   assert.match(manual,/자동 저장되지/);
+   await page.locator('#manual-dialog [data-close-dialog="manual-dialog"]').click();
+   await page.locator("#open-changelog").click();
+   assert.equal(await page.locator("#changelog-dialog-body .release-entry h3").first().textContent(),"Workbench V3.4.2");
+   await page.locator('#changelog-dialog [data-close-dialog="changelog-dialog"]').click();
+  }
   const visible=async selector=>await page.locator(selector).evaluateAll(els=>els.filter(el=>getComputedStyle(el).display!=="none").length);
   assert.equal(await page.locator("#settings .setting").count(),7);
   assert.equal(await page.locator("#monitor .readout").count(),7);

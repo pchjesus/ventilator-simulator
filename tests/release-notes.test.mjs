@@ -1,13 +1,21 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {RELEASE_CATEGORIES, RELEASE_NOTES,notesForCategory} from "../src/release-notes.js";
+import {RELEASE_CATEGORIES, RELEASE_NOTES,notesForCategory,WORKBENCH_VERSION} from "../src/release-notes.js";
+import {VERSION as MODEL_VERSION} from "../src/sim-model.js";
 test("patch-note categories are unique, all entries are categorized",()=>{
  const categories=new Set(RELEASE_CATEGORIES.map(x=>x.id));
  assert.equal(categories.size,5);
- assert.equal(RELEASE_NOTES[0].version,"0.5.4");
- assert.equal(RELEASE_NOTES[1].version,"0.5.3.3");
- assert.equal(RELEASE_NOTES[2].version,"0.5.3");
- assert.equal(RELEASE_NOTES[3].version,"0.5.2.3");
+ assert.equal(WORKBENCH_VERSION,"3.4.2");
+ assert.equal(MODEL_VERSION,"0.5.4");
+ assert.notEqual(WORKBENCH_VERSION,MODEL_VERSION);
+ assert.equal(RELEASE_NOTES[0].version,WORKBENCH_VERSION);
+ assert.equal(RELEASE_NOTES[0].track,"workbench");
+ assert.equal(RELEASE_NOTES[1].version,"3.4.1");
+ assert.equal(RELEASE_NOTES[1].track,"workbench");
+ assert.equal(RELEASE_NOTES[2].version,"0.5.4");
+ assert.equal(RELEASE_NOTES[3].version,"0.5.3.3");
+ assert.equal(RELEASE_NOTES[4].version,"0.5.3");
+ assert.equal(RELEASE_NOTES[5].version,"0.5.2.3");
  for(const version of RELEASE_NOTES){
   assert.ok(version.date);
   assert.ok(version.changes.length);
