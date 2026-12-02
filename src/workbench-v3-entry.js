@@ -6,11 +6,11 @@ import "./app.js";
  const root=document.body;
  const types=new Set(['concepts','quiz','lab','case','review']);
  function applyLessonView(view){
-  if(!types.has(view))return;
+  if(!types.has(view)&&!['help','circuit','alarm'].includes(view))return;
   root.dataset.lessonView=view;
   const title=document.getElementById('wb3-learning-title');
   const link=document.querySelector('.learning-quick-nav [data-learning-jump="'+view+'"]');
-  if(title&&link)title.textContent=link.textContent.trim();
+  if(title)title.textContent=link?link.textContent.trim():({help:'설정·장비 도움말',circuit:'호흡 회로',alarm:'알람 학습'})[view]||title.textContent;
   document.querySelectorAll('[data-learning-jump]').forEach(a=>{
    const active=a.dataset.learningJump===view;
    a.dataset.wbActive=String(active);
@@ -18,6 +18,7 @@ import "./app.js";
   });
  }
  applyLessonView('concepts');
+ document.addEventListener('wb-lesson-view',e=>applyLessonView(e.detail));
  // Capture first, so the canonical app navigation handler sees the target as visible.
  document.addEventListener('click',function(e){
   const jump=e.target.closest('[data-learning-jump]');

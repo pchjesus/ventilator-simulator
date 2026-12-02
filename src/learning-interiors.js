@@ -79,14 +79,12 @@ import './workbench-v3-entry.js';
   function labTrack(){
     if(!lab)return;
     const root=lab.querySelector('#lab-workspace');
-    let current=1;
-    if(root&&!root.hidden){
-      if(!root.querySelector('#lab-final-review')?.hidden)current=4;
-      else if(!root.querySelector('#lab-interpret-root')?.hidden)current=3;
-      else if(!root.querySelector('#lab-observation-view')?.hidden)current=2;
-    }
+    let current=1;const phase=root?.dataset.labPhase;
+    if(root&&!root.hidden){current=phase==='completed'?4:phase?.startsWith('interpret')?3:phase==='observation'?2:1;}
+    const completed=phase==='completed'&&!root.hidden;
     for(const [index,li] of [...lab.querySelectorAll('.wb4-lab-track li')].entries()){
       if(index+1===current)li.setAttribute('aria-current','step');else li.removeAttribute('aria-current');
+      const done=(index+1<current||completed);li.dataset.done=String(done);const mark=done?'✓ 완료':index+1===current?'현재':'대기';if(li.querySelector('span').textContent!==mark)li.querySelector('span').textContent=mark;
     }
   }
   let queued=false;
@@ -98,7 +96,7 @@ import './workbench-v3-entry.js';
   if(quiz)new MutationObserver(schedule).observe(quiz,{childList:true,subtree:true});
   if(cases)new MutationObserver(schedule).observe(cases,{childList:true,subtree:true});
   const labWorkspace=document.getElementById('lab-workspace');
-  if(labWorkspace)new MutationObserver(schedule).observe(labWorkspace,{attributes:true,attributeFilter:['hidden'],subtree:true});
+  if(labWorkspace)new MutationObserver(schedule).observe(labWorkspace,{attributes:true,attributeFilter:['hidden','data-lab-phase'],subtree:true});
   // Opening deeper resources is the student's own action: no state resets on mode change.
   schedule();
 })();
