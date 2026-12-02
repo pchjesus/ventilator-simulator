@@ -7,3 +7,6 @@
 - 후속: CASE 심화 임상자료·피드백 설계 및 LAB 추가 과제의 사용자 평가, 실제 학생/전문가 검토; Boyacto는 별도 작업.
 
 References: https://github.com/pchjesus/design-kkakgi/blob/main/guidelines/universal/Universal_Visual_Design_UI_UX_Guidelines_v1.3.md ; https://github.com/pchjesus/design-kkakgi/blob/main/references/MODERN_UI_CONVENTIONS_CRITIQUE_v0.1_20261119.md ; https://github.com/pchjesus/design-kkakgi/blob/main/references/UI_LIST_PRESENTATION_ATLAS_v0.1_20261112.md ; https://doi.org/10.4187/respcare.12007
+
+## 콘텐츠 원본 보존
+기존 content-source-lock에서 변경 감지(초기 CI #276). 해시를 수정하지 않고 원본 두 파일을 복원했다. V3.3의 문구 오버라이드·새 문항/세션 함수는 `src/learning-v33.js`에 분리하고 새 화면만 사용한다. 기존 fixture는 기존 문구를 사용한다. 오프라인 번들 및 패키지 staging에도 모듈 포함.

@@ -12,7 +12,8 @@ import {startCase,chooseCaseAnswer,advanceCase,caseScore} from "./case-engine.js
 import {auditCaseBank,evidenceKindLabel} from "./case-quality.js";
 import {ALARM_LESSONS,DISPLAY_CATEGORIES,DEVICE_EDUCATION_SOURCES,DEVICE_VERSION_REVIEW,termsForCategory,findAlarmLesson,evaluateAlarmChoice,auditDeviceEducation} from "./device-learning.js";
 import {CORE_LESSONS,CORE_SOURCES,CORE_LESSON_EXTRAS,STUDENT_GLOSSARY,ESSENTIAL_SETTING_IDS,auditCoreLearning} from "./student-learning.js";
-import {CORE_QUESTIONS,CORE_QUIZ_REVIEW,CORE_QUIZ_VERSION,CORE_QUIZ_SOURCES,CORE_REVIEW_GUIDE,auditCoreQuiz,startCoreQuiz,chooseCoreAnswer,advanceCoreQuiz,scoreCoreQuiz,ADVANCED_CORE_QUESTIONS,startAdvancedCore,chooseAdvancedCore,advanceAdvancedCore,scoreAdvancedCore} from "./core-quiz.js";
+import {CORE_QUESTIONS,CORE_QUIZ_REVIEW,CORE_QUIZ_VERSION,CORE_QUIZ_SOURCES,CORE_REVIEW_GUIDE,auditCoreQuiz,startCoreQuiz,chooseCoreAnswer,advanceCoreQuiz,scoreCoreQuiz} from "./core-quiz.js";
+import {V33_CORE_LESSONS,V33_CORE_LESSON_EXTRAS,ADVANCED_CORE_QUESTIONS,startAdvancedCore,chooseAdvancedCore,advanceAdvancedCore,scoreAdvancedCore} from "./learning-v33.js";
 const settingsContainer = document.getElementById("settings");
 const monitor = document.getElementById("monitor");
 const status = document.getElementById("status");
@@ -1175,7 +1176,8 @@ function renderCoreLearning(){
     root.append(makeElement("p","core-audit-error","학습 콘텐츠 검사 실패: "+coreAudit.problems.join(", ")));
     return;
   }
-  for(const item of CORE_LESSONS){
+  const v33=Boolean(document.getElementById("advanced-quiz-root"));
+  for(const item of (v33?V33_CORE_LESSONS:CORE_LESSONS)){
     const card=makeElement("details","core-concept");
     card.dataset.conceptId=item.id;
     const header=makeElement("summary","core-concept-header");
@@ -1184,18 +1186,18 @@ function renderCoreLearning(){
     header.append(title,makeElement("span","core-concept-short",item.key),makeElement("span","core-observation","간호 관찰 · "+item.observe));
     card.append(header);
     const body=makeElement("div","core-concept-body");
-    const extras=CORE_LESSON_EXTRAS[item.id];
-    const content=[
+    const extras=(v33?V33_CORE_LESSON_EXTRAS:CORE_LESSON_EXTRAS)[item.id];
+    const content=v33?[
       ["쉬운 정의",item.meaning],
       ["간단한 예시",extras.example],
       ["실제 간호 관찰",item.observe],
       ["오개념과 주의",item.caution],
       ["작동 원리·의미",extras.principle],
       ["이 앱의 자료 구분",item.simulator]
-    ];
+    ]:[["쉬운 정의",item.key+". "+item.meaning],["작동 원리·의미",extras.principle],["실제 간호 관찰",item.observe],["흔한 오개념과 주의",item.caution],["간단한 예시",extras.example],["이 앱의 자료 구분",item.simulator]];
     for(const [label,text] of content){
       const p=makeElement("p",null,null);
-      p.dataset.learningRole=({"쉬운 정의":"definition","간단한 예시":"example","실제 간호 관찰":"observation","오개념과 주의":"caution","작동 원리·의미":"principle","이 앱의 자료 구분":"model"})[label];
+      if(v33)p.dataset.learningRole=({"쉬운 정의":"definition","간단한 예시":"example","실제 간호 관찰":"observation","오개념과 주의":"caution","작동 원리·의미":"principle","이 앱의 자료 구분":"model"})[label];
       p.append(makeElement("strong",null,label+" · "),document.createTextNode(text));
       body.append(p);
     }

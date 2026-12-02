@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {PARAMETERS,MONITOR_REFERENCE} from "../src/sim-model.js";
-import {CORE_LESSONS,CORE_LESSON_EXTRAS,CORE_SOURCES,ESSENTIAL_SETTING_IDS,ADVANCED_SETTING_IDS,auditCoreLearning} from "../src/student-learning.js";
+import {CORE_LESSONS,CORE_SOURCES,ESSENTIAL_SETTING_IDS,ADVANCED_SETTING_IDS,auditCoreLearning} from "../src/student-learning.js";
 import {DEVICE_VERSION_REVIEW} from "../src/device-learning.js";
 
 test("student-first lesson bank has six readable clinically distinct priorities",()=>{
@@ -45,9 +45,10 @@ test("software revision comparison is appropriately unverified and links to manu
  for(const link of DEVICE_VERSION_REVIEW.sourceLinks)assert.match(link.url,/^https:\/\//);
 });
 
-import {ADVANCED_CORE_QUESTIONS,startAdvancedCore,chooseAdvancedCore,advanceAdvancedCore,scoreAdvancedCore,startCoreQuiz} from "../src/core-quiz.js";
+import {startCoreQuiz} from "../src/core-quiz.js";
+import {V33_CORE_LESSONS,V33_CORE_LESSON_EXTRAS,ADVANCED_CORE_QUESTIONS,startAdvancedCore,chooseAdvancedCore,advanceAdvancedCore,scoreAdvancedCore} from "../src/learning-v33.js";
 test("six examples separate illustration from cautions and model contracts",()=>{
- for(const lesson of CORE_LESSONS){const ex=CORE_LESSON_EXTRAS[lesson.id];assert.ok(ex.example.length>10);assert.doesNotMatch(ex.example,/예측하지|실제 측정치를 산출하지|설정 변경 뒤 측정된 결과가 아니|실제 환자 데이터로 연결하지|SpO₂ 40%나 PaO₂/);}
+ for(const lesson of V33_CORE_LESSONS){const ex=V33_CORE_LESSON_EXTRAS[lesson.id];assert.ok(ex.example.length>10);assert.doesNotMatch(ex.example,/예측하지|실제 측정치를 산출하지|설정 변경 뒤 측정된 결과가 아니|실제 환자 데이터로 연결하지|SpO₂ 40%나 PaO₂/);}
 });
 test("advanced formative bank has six sourced scenarios and independent gated state",()=>{
  assert.equal(ADVANCED_CORE_QUESTIONS.length,6);assert.equal(new Set(ADVANCED_CORE_QUESTIONS.map(q=>q.conceptId)).size,6);
