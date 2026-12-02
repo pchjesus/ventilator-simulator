@@ -57,7 +57,7 @@ import './workbench-v3-entry.js';
     const root=document.getElementById('case-content');if(!root)return;
     if(root.querySelector('.case-card')&&!root.querySelector('.wb5-case-recommendation')){
       const note=make('p','wb5-case-recommendation');
-      note.append(make('span','wb5-basic-recommendation','기본 권장 · CASE 01–02: 관찰과 보고'),make('span','wb5-detail-recommendation','심화 권장 · CASE 03–04: 임상자료와 판단 근거'));
+      note.append(make('span','wb5-basic-recommendation','기본 CASE · 4개 사례에서 관찰과 보고를 연습해.'),make('span','wb5-detail-recommendation','상세 CASE · 같은 4개 사례의 자료 해석·판단·보고를 별도로 연습해. 기본 답안과 심화 답안은 각각 유지돼.'));
       root.prepend(note);
     }
     for(const card of root.querySelectorAll('.case-card:not([data-wb4-ready])')){

@@ -35,6 +35,12 @@ try{
  await p.locator('[data-learning-jump="case"]').click();
  assert.equal(await p.locator(".learning-quick-nav [aria-current=step]").getAttribute("data-learning-jump"),"case");
  assert.equal(await p.locator("#panel-case").isVisible(),true,"offline CASE visible");
+ await p.locator('[data-wb3-level="detail"]').click();
+ await p.locator('[data-case-id="rsv-infant"] .wb6-advanced-entry').click();
+ assert.equal(await p.locator('[data-depth-panel="rsv-cbg"]').count(),0);
+ await p.locator(".wb6-case-answer").first().click();await p.locator(".wb6-next").click();
+ assert.equal(await p.locator('[data-depth-panel="rsv-cbg"]').isVisible(),true);
+ await p.locator('[data-wb3-level="basic"]').click();
  await p.locator('[data-learning-jump="concepts"]').click();
  await p.locator("#mobile-tools>summary").click();
  await p.locator("#wb3-open-reading").click();

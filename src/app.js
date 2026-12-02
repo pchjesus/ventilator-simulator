@@ -9,6 +9,7 @@ import {RELEASE_CATEGORIES, notesForCategory} from "./release-notes.js";
 import {clampRatio, ratioFromClientX, inspectAt} from "./waveform-inspector.js";
 import {PRECLINICAL_CASES,CASE_SOURCES,findCase} from "./preclinical-cases.js";
 import {startCase,chooseCaseAnswer,advanceCase,caseScore} from "./case-engine.js";
+import {createCaseDepthController} from "./case-v34.js";
 import {auditCaseBank,evidenceKindLabel} from "./case-quality.js";
 import {ALARM_LESSONS,DISPLAY_CATEGORIES,DEVICE_EDUCATION_SOURCES,DEVICE_VERSION_REVIEW,termsForCategory,findAlarmLesson,evaluateAlarmChoice,auditDeviceEducation} from "./device-learning.js";
 import {CORE_LESSONS,CORE_SOURCES,CORE_LESSON_EXTRAS,STUDENT_GLOSSARY,ESSENTIAL_SETTING_IDS,auditCoreLearning} from "./student-learning.js";
@@ -314,7 +315,8 @@ function updateLearningProgress(){
  const core=document.getElementById("advanced-quiz-root")?"기본 "+basic+" / 심화 "+advanced:basic;
  const lab=!labs.length?"시작 전":lDone===3?"3/3 완료":"완료 "+lDone+"/3 · 진행 "+(labs.length-lDone);
  const ca=!cases.length?"시작 전":cDone===4?"4/4 완료":"완료 "+cDone+"/4 · 진행 "+(cases.length-cDone);
- document.getElementById("learning-progress-status").textContent="CORE: "+core+" · LAB: "+lab+" · CASE: "+ca+" · 개념 열람은 완료로 계산하지 않아.";
+ const depth=hasCaseDepth()?" · 심화 CASE: "+caseDepth.completed()+"/4 완료 · 진행 "+(caseDepth.started()-caseDepth.completed()):"";
+ document.getElementById("learning-progress-status").textContent="CORE: "+core+" · LAB: "+lab+" · CASE: "+ca+depth+" · 개념 열람은 완료로 계산하지 않아.";
 }
 // Navigation is projection only; never marks progress or resets the three engines.
 function navigateLearning(type){
@@ -738,10 +740,22 @@ function renderCircuit() {
  * waveform calculation and fixed monitor sample values. */
 let caseState=null;
 const caseSessions=new Map(); // each fictional scenario is independently resumable in RAM
+const caseDepth=createCaseDepthController(renderCase);
+const hasCaseDepth=()=>Boolean(document.getElementById("advanced-quiz-root"));
+function openCaseDepth(id){
+ saveCaseSession();caseState=null;reviewerCaseId=null;caseLearningReturnAvailable=false;
+ document.getElementById("case-study-return")?.setAttribute("hidden","");
+ caseDepth.open(id);renderCase();document.querySelector(".wb6-case-answer:not(:disabled), .wb6-next, .wb6-back")?.focus();
+}
+document.addEventListener("wb3-level-change",()=>{
+ if(!hasCaseDepth())return;
+ if(caseDepth.active&&document.body.dataset.wb3Level!=="detail"){caseDepth.close();renderCase();}
+});
 const caseActionAnswers=new Map(); // optional, unscored, independent of graded CASE state
 let caseLearningReturnAvailable=false;
 let reviewerCaseId=null;
 function openCaseSession(caseId,restart=false){
+ caseDepth.close();
  if(restart||!caseSessions.has(caseId))caseSessions.set(caseId,startCase(caseId));
  caseState=caseSessions.get(caseId);
  if(restart){
@@ -1034,13 +1048,14 @@ function returnToCaseFromLearning(){
 function renderCase(){
   updateLearningProgress();
   const root=document.getElementById("case-content");
-  root.replaceChildren();
+  root.replaceChildren();delete root.dataset.caseDepth;
   if(caseAudit.errors.length){
     root.append(makeElement("h2","case-heading","CASE 콘텐츠 구조 검사 실패"));
     root.append(makeElement("p","case-review-warning","학습 오류를 방지하기 위해 문항을 표시하지 않았어. 교육용 데이터의 누락·중복·참조 관계를 수정해야 해."));
     for(const issue of caseAudit.errors)root.append(makeElement("p","case-audit-error",issue.path+": "+issue.reason));
     return;
   }
+  if(hasCaseDepth()&&caseDepth.active){caseDepth.render(root);return;}
   if(!caseState){
     root.append(makeElement("h2","case-heading","실습 전 CASE 학습"));
     root.append(makeElement("p","case-intro","관찰 우선순위와 정보 구분을 연습하는 입문 사례야. 정답률은 형성 피드백이며 임상 역량 인증이나 평가 점수가 아니야."));
@@ -1050,6 +1065,7 @@ function renderCase(){
       const group=scenario.population||"adult";
       if(group!==lastGroup){root.append(makeElement("h3","case-group-heading",({adult:"성인 CASE",newborn:"신생아 CASE",infant:"영아 CASE"})[group]||"CASE"));lastGroup=group;}
       const card=makeElement("section","case-card");
+      card.dataset.caseId=scenario.id;
       card.append(makeElement("h3",null,scenario.title));
       card.append(makeElement("p","case-meta",scenario.level+" · 약 "+scenario.minutes+"분 · "+scenario.status));
       card.append(makeElement("p",null,scenario.premise));
@@ -1058,9 +1074,13 @@ function renderCase(){
       card.append(ul);
       const saved=caseSessions.get(scenario.id);
       card.append(makeElement("p","case-session-status",!saved?"진행 상태: 시작 전":saved.done?"진행 상태: 완료 · 결과 확인 가능":"진행 상태: "+(saved.index+1)+"/"+scenario.steps.length+"문항"));
+      if(hasCaseDepth()){
+       const advanced=makeElement("p","wb6-depth-status","심화 분석: "+caseDepth.status(scenario.id));card.append(advanced);
+       card.append(caseButton(caseDepth.status(scenario.id)==="시작 전"?"심화 분석 시작":caseDepth.status(scenario.id)==="완료"?"심화 결과 보기":"심화 이어 하기",()=>openCaseDepth(scenario.id),"case-primary wb6-advanced-entry"));
+      }
       card.append(caseButton(!saved?"이 사례 시작":saved.done?"완료 결과 보기":"이어 하기",()=>{
         reviewerCaseId=null;openCaseSession(scenario.id);
-      },"case-primary"));
+      },"case-primary wb6-basic-entry"));
       if(saved)card.append(caseButton("이 사례 처음부터 다시 시작",()=>{
         reviewerCaseId=null;openCaseSession(scenario.id,true);
       },"case-restart"));
@@ -1083,6 +1103,7 @@ function renderCase(){
   root.append(makeElement("h2","case-heading",scenario.title));
   root.append(makeElement("p","case-meta",scenario.status+" · 별도의 가상 사례 자료"));
   root.append(caseButton("← 사례 목록 (진행 유지)",()=>{saveCaseSession();caseState=null;renderCase();caseTab.focus();},"case-back"));
+  if(hasCaseDepth())root.append(caseButton("심화 분석으로 이동 (기본 답안 유지)",()=>openCaseDepth(scenario.id),"case-back wb6-switch-depth"));
   appendCaseRoadmap(root,scenario,caseState.index,caseState.done);
   const context=makeElement("details","case-context");
   context.open=caseState.index===0&&!caseState.done;

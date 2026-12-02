@@ -78,7 +78,7 @@ readme.write_text("Ventilator Simulator · 직접 조작하는 UX 검토본\n\n"
  "3. Boyacto 독립 학습실 버튼으로 원본 A/B/C 학습을 확인한다.\n\n"
  "두 HTML은 같은 폴더에 있어야 상호 이동한다. 모든 JavaScript/CSS는 각 파일에 내장된다.\n"
  "실제 환자 치료 및 실기기 조작 용도 아님. 학생·임상 전문가 검증 전 검토용이다.\n"
- "원 프로젝트의 learn.html, 생리학 엔진, 기존 기본 평가·CASE 정답 데이터는 유지했다. 심화 형성평가는 별도 검토용 문항이다.\n",encoding="utf-8")
+ "원 프로젝트의 learn.html, 생리학 엔진, 기존 기본 평가·CASE 정답 데이터는 유지했다. 심화 형성평가와 심화 CASE는 별도 검토용 문항이다.\n",encoding="utf-8")
 with zipfile.ZipFile(destination/"Ventilator_UX_Interactive_Review.zip","w",compression=zipfile.ZIP_DEFLATED) as archive:
     for file in [studio,boyacto,readme]:archive.write(file,file.name)
 print("Offline review created:",studio.stat().st_size,boyacto.stat().st_size)

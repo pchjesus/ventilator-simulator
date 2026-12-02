@@ -435,3 +435,27 @@ body.workbench-v3.wb4-interiors[data-wb3-level="basic"] .wb5-lab-reflection{disp
 body.workbench-v3.wb4-interiors #learning-panel .wb5-lab-reflection{margin:12px 0;padding:12px 0;border-top:1px solid var(--wb5-line);border-bottom:1px solid var(--wb5-line);font-size:13px;line-height:1.65;color:var(--wb5-text)}
 body.workbench-v3.wb4-interiors #learning-panel .wb5-lab-reflection summary{cursor:pointer;font-weight:700;min-height:36px;padding:6px 0}
 body.workbench-v3.wb4-interiors #learning-panel .wb5-lab-reflection p{margin:5px 0 10px}
+
+/* V3.4: progressive disclosure; one flat primary action, factual records before reasoning. */
+body.workbench-v3.wb4-interiors:not([data-wb3-level="detail"]) #learning-panel :is(.wb6-advanced-entry,.wb6-depth-status,.wb6-switch-depth){display:none!important}
+body.workbench-v3.wb4-interiors[data-wb3-level="detail"] #learning-panel .case-card>.wb6-basic-entry{background:white!important;color:var(--wb5-action)!important;border:1px solid var(--wb5-action)!important;box-shadow:none!important}
+body.workbench-v3.wb4-interiors #learning-panel .case-card>.wb6-advanced-entry{background:var(--wb5-action)!important;color:white!important;border-color:var(--wb5-action)!important;box-shadow:none!important}
+body.workbench-v3.wb4-interiors #learning-panel .case-card>.case-session-status{background:transparent!important;padding:3px 0!important;color:var(--wb5-text)!important}
+body.workbench-v3.wb4-interiors #learning-panel .wb6-depth-status{font-weight:700;color:var(--wb5-text)!important}
+body.workbench-v3.wb4-interiors #learning-panel .wb6-kicker{font-size:12px;font-weight:700;color:var(--wb5-action);margin:0 0 3px}
+body.workbench-v3.wb4-interiors #learning-panel .wb6-case-track{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:0;margin:12px 0;list-style:none;border-bottom:1px solid var(--wb5-line)}
+body.workbench-v3.wb4-interiors #learning-panel .wb6-case-track li{padding:8px 4px;font-size:11px;text-align:center;color:#456571;border-bottom:3px solid transparent;overflow-wrap:anywhere}
+body.workbench-v3.wb4-interiors #learning-panel .wb6-case-track li[aria-current="step"]{border-color:var(--wb5-action);font-weight:800;color:var(--wb5-action)}
+body.workbench-v3.wb4-interiors #learning-panel .wb6-case-data{border:1px solid var(--wb5-line);padding:12px;border-radius:8px;margin:12px 0;background:#fff}
+body.workbench-v3.wb4-interiors #learning-panel :is(.wb6-case-data,.wb6-report)>h3{margin:0 0 8px;font-size:15px;color:#183f4b}
+body.workbench-v3.wb4-interiors #learning-panel .wb6-case-facts{margin:5px 0 8px;padding-left:19px;font-size:13px;line-height:1.6}
+body.workbench-v3.wb4-interiors #learning-panel .wb6-case-record{border-top:1px solid var(--wb5-line);padding:10px 0 0;margin:10px 0 0}
+body.workbench-v3.wb4-interiors #learning-panel .wb6-case-record h4{margin:0 0 4px;font-size:13px;color:#183f4b}
+body.workbench-v3.wb4-interiors #learning-panel .wb6-record-meta{font-size:12px;color:#456571;line-height:1.5;margin:4px 0}
+body.workbench-v3.wb4-interiors #learning-panel .wb6-case-record table{width:100%;table-layout:fixed;border-collapse:collapse;font-size:12px}
+body.workbench-v3.wb4-interiors #learning-panel .wb6-case-record caption{text-align:left;font-size:11px;color:#456571;margin:4px 0}
+body.workbench-v3.wb4-interiors #learning-panel .wb6-answer-review{border-bottom:1px solid var(--wb5-line);padding:7px 0;font-size:13px;line-height:1.65}
+body.workbench-v3.wb4-interiors #learning-panel .wb6-answer-review summary{cursor:pointer;font-weight:700;padding:8px 0;color:#183f4b}
+body.workbench-v3.wb4-interiors #learning-panel .wb6-report{margin:16px 0;padding:12px 0;border-top:1px solid var(--wb5-line);font-size:13px;line-height:1.6}
+body.workbench-v3.wb4-interiors #learning-panel .wb6-report label{display:block;font-weight:700;margin:8px 0 4px}
+body.workbench-v3.wb4-interiors #learning-panel .wb6-report textarea{display:block;box-sizing:border-box;width:100%;min-height:100px;padding:9px;border:1px solid #a6bcc2;border-radius:6px;font:inherit;resize:vertical;color:#183f4b;background:white}
