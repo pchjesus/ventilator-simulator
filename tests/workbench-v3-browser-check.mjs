@@ -21,6 +21,10 @@ try{
    assert.match(manual,/v0[.]5[.]4/);
    assert.match(manual,/자동 저장되지/);
    await page.locator('#manual-dialog [data-close-dialog="manual-dialog"]').click();
+   // Closing a modal also closes the tools menu via the existing outside-click handler.
+   if(await page.locator("#mobile-tools").getAttribute("open")===null){
+    await page.locator("#mobile-tools > summary").click();
+   }
    await page.locator("#open-changelog").click();
    assert.equal(await page.locator("#changelog-dialog-body .release-entry h3").first().textContent(),"Workbench V3.4.2");
    await page.locator('#changelog-dialog [data-close-dialog="changelog-dialog"]').click();
