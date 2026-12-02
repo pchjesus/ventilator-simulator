@@ -10,12 +10,12 @@ try{
   await page.goto("http://127.0.0.1:8077/",{waitUntil:"networkidle"});
   await page.waitForFunction(()=>document.querySelectorAll("#settings .setting").length===7);
   assert.equal(await page.locator("#version").textContent(),"V3.4.2");
-  assert.match(await page.title(),/Workbench V3\\.4\\.2/);
+  assert.match(await page.title(),/Workbench V3[.]4[.]2/);
   if(width===1366){
    await page.locator("#open-manual").click();
    const manual=await page.locator("#manual-dialog-body").textContent();
-   assert.match(manual,/Workbench V3\\.4\\.2/);
-   assert.match(manual,/v0\\.5\\.4/);
+   assert.match(manual,/Workbench V3[.]4[.]2/);
+   assert.match(manual,/v0[.]5[.]4/);
    assert.match(manual,/자동 저장되지/);
    await page.locator('#manual-dialog [data-close-dialog="manual-dialog"]').click();
    await page.locator("#open-changelog").click();
