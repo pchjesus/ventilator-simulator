@@ -33,5 +33,6 @@ test("category filters retain only matching changes and preserve original data",
   assert.ok(notes.every(x=>x.changes.length&&x.changes.every(c=>c.category===category.id)));
  }
  assert.deepEqual(notesForCategory("unknown"),[]);
- assert.ok(RELEASE_NOTES[0].changes.length>=5);
+ assert.ok(RELEASE_NOTES[0].changes.length>=2);
+ assert.ok(RELEASE_NOTES[2].changes.length>=5);
 });
