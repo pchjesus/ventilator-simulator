@@ -1,6 +1,6 @@
 ## 운영 기준과 V3.4.2 후보 — 2026-12-02
 
-> **현재 배포:** [웹 시뮬레이터](https://pchjesus.github.io/ventilator-simulator/) · PR #38 병합 `main ce1d9e6006dc439b61b1cd9a8fac50e554db8478` · [main CI #285 전체 통과](https://github.com/pchjesus/ventilator-simulator/actions/runs/46830445302) (102/102 Node) · [Pages 배포 성공](https://github.com/pchjesus/ventilator-simulator/actions/runs/46830441554). 장비는 PB980 **참고형 교육용**이며 실제 장비·임상 효과 검증은 하지 않았다.
+> **현재 배포:** [웹 시뮬레이터](https://pchjesus.github.io/ventilator-simulator/) · 최신 확인 `main f9bcb48c6f31ec2c1ba6332d0e02aa2612aa7d47`(로드맵 문서 승인) · [해당 커밋 CI 변경 범위 검사 성공](https://github.com/pchjesus/ventilator-simulator/actions/runs/46834700771) 및 [Pages 배포 성공](https://github.com/pchjesus/ventilator-simulator/actions/runs/46834699847). 직전 **기능 구현** SHA `ce1d9e6006dc439b61b1cd9a8fac50e554db8478`의 [전체 CI #285 통과](https://github.com/pchjesus/ventilator-simulator/actions/runs/46830445302)(Node 102/102)는 별도 근거다. 장비는 PB980 **참고형 교육용**이며 실제 장비·임상 효과 검증은 하지 않았다.
 >
 > **V3.4.2 개발 후보:** 별도 브랜치에서 화면 표시를 **Workbench V3.4.2**, 기존 내부 모델과 패키지를 **v0.5.4**로 구분하고 문서와 테스트를 정비한다. 사용자 승인 전에는 main에 병합하지 않는다. **이 문단의 V3.4.2는 개발 후보이며 현재 Pages 운영 릴리스가 아니다.**
 >
