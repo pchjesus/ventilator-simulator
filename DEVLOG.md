@@ -1,3 +1,13 @@
+## V3.4.2 — 운영 기준·버전 표기 안정화 (개발 브랜치, 2026-12-02)
+
+- **Base:** 공개 main `f9bcb48c6f31ec2c1ba6332d0e02aa2612aa7d47`; main CI `46834700771`, Pages `46834699847` 모두 SUCCESS. 이 기록은 V3.4.2 PR 검증/배포 성공을 의미하지 않는다.
+- **UI/문서:** 사용자 Workbench V3.4.2와 내부 모델·패키지 v0.5.4를 별도 표시, 설명서/변경 기록 동기화, README/SPEC/ROADMAP/DEPLOYMENT 현행 및 과거 정책 분리.
+- **불변:** `src/sim-model.js`와 20개 원본 Git blob 잠금 파일, CORE/LAB/CASE 문항·정답·임상 데이터, Boyacto 세션, 설정 Pending/Accept/Cancel, 고정 모니터·파형 모델. V3.5/3.7 기능은 미착수.
+- **QA 계획:** release note Node 검사, Active Workbench Chromium 11 viewport 표시/모달 확인, 기존 장비·CORE/LAB/CASE/Boyacto 회귀, 소스 잠금·패키지. PR/CI 결과는 정확한 SHA가 확인된 뒤 TEST_REPORT에 기재.
+- **한계:** 신규 사용자 재현 오류는 제보되지 않았으므로 가설성 버그 패치는 하지 않음. 물리 스마트폰/실물 PB980/학생 파일럿/임상 감수는 별도.
+
+---
+
 ## Documentation policy — Educational UI/UX Design Standard v1.1 (2026-10-15)
 
 - **Scope: documentation only; risk L.** User conditionally requested adopting v1.1 after compatibility evaluation across Ventilator, RAAS, and Cardiac projects. The approved future-design standard is now [v1.1](docs/EDUCATIONAL_UI_DESIGN_STANDARD_v1.1.md); [v1.0](docs/EDUCATIONAL_UI_DESIGN_STANDARD_v1.0.md) remains intact as prior approved history.

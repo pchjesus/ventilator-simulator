@@ -1,3 +1,13 @@
+## V3.4.2 — 사전 확인 및 검증 관문 (2026-12-02; 릴리스 전)
+
+- **Baseline main SHA:** `f9bcb48c6f31ec2c1ba6332d0e02aa2612aa7d47`. [main CI](https://github.com/pchjesus/ventilator-simulator/actions/runs/46834700771) **SUCCESS**, [Pages 배포 기록](https://github.com/pchjesus/ventilator-simulator/actions/runs/46834699847) **SUCCESS**. 이는 기존 V3.4.1 운영 기준의 자동 검사 결과다.
+- **V3.4.2 변경 검사 (PR #40):** 모델 버전/Workbench 릴리스 버전 분리 Node 테스트, 실제 Workbench Chromium 화면 상단·문서 제목·설명서·변경 기록 표시, 11개 viewport, 기존 CORE/LAB/CASE 설정·파형/Boyacto 및 원본 Git blob 잠금, 학생 ZIP 및 HTTP 스모크.
+- **최초 실패와 원인:** [PR CI #46838731455](https://github.com/pchjesus/ventilator-simulator/actions/runs/46838731455), SHA `d4d3612ca8473086eb35cfdcb6cd5b554a27a5e8`: B+ scope SUCCESS, Node **102/102 SUCCESS**, Chromium **FAIL** (신규 화면 버전 테스트가 V3 도구 접힘 메뉴의 `#open-manual`을 펼치지 않고 클릭해 타임아웃), package SKIPPED. 기존 기능 고장으로 입증된 실패가 아닌 새 검사의 전제 오류다. 테스트는 사용자 조작처럼 `#mobile-tools > summary`를 펼치고 설명서 종료 후 메뉴를 재확인하도록 수정했다. **이 기록은 재검증 PASS를 뜻하지 않으며 최신 PR HEAD의 Actions와 package 결과를 반드시 별도 확인한다.**
+- **릴리스 판단:** PR 최신 SHA의 FAST/FOCUSED/FULL CI와 패키징 결과를 확인하고, 사용자 승인 후 main/Pages 배포 및 해당 SHA의 새로운 증거를 별도 기록한다. `Pages SUCCESS`만으로 사용자 브라우저에서 실제 접속/조작을 확인했다고 주장하지 않는다.
+- **미실시:** 물리 스마트폰·실물 PB980·실제 간호학생 사용성 파일럿·임상 전문가 감수/의학적 정확성 인증.
+
+---
+
 ## v0.6.0 B+ 보호 검사 확대 (RC)
 - 신규 `tests/content-source-lock-v060.test.mjs`: v0.5.4 기준 원본 source-of-truth 20개 Git blob SHA 검사. 간단한 문항 ID/정답 검사를 넘어 파형 엔진·임상 문구·선지 해설·Boyacto 원본을 감시.
 - 신규 `tests/learning-room-browser-check.mjs`: A/B/C 전환, PEEP 취소/적용, 설정·고정 모니터 분리, 별도 index 복귀 및 320/360/390/700/960/1100/1440px.

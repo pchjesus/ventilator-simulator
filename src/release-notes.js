@@ -1,4 +1,5 @@
-// Release notes are curated from this repository's DEVLOG / TEST_REPORT history.
+// Release notes summarize Workbench releases and legacy 0.x history from DEVLOG / TEST_REPORT.
+// The legacy 0.x entries are historical UI/feature releases; the model/package stays at 0.5.4.
 // Categories denote a user-facing change, not a claim of validated clinical fidelity.
 export const RELEASE_CATEGORIES=Object.freeze([
   {id:"ui",label:"UI/UX"},
@@ -7,7 +8,14 @@ export const RELEASE_CATEGORIES=Object.freeze([
   {id:"stability",label:"안정성·테스트"},
   {id:"docs",label:"문서·근거"}
 ]);
+export const WORKBENCH_VERSION="3.4.2"; // Student-facing Workbench release; separate from sim-model VERSION and package.json.
 export const RELEASE_NOTES=Object.freeze([
+  {version:WORKBENCH_VERSION,track:"workbench",date:"2026-12-02",changes:[
+   {category:"stability",text:"내부 모델과 기존 학습·장비 데이터는 변경하지 않고 화면 버전 표시와 관련 자동 검증을 정리"},
+   {category:"docs",text:"Workbench 화면 버전과 모델·패키지 v0.5.4를 분리하고 공개 Pages 운영·과거 문서를 현행 기준에 맞춰 안내"}]},
+  {version:"3.4.1",track:"workbench",date:"2026-12-02",changes:[
+   {category:"ui",text:"CORE·LAB·CASE 기본/상세 학습 화면의 제출 피드백, 복귀 경로와 단계별 진행 표시를 정돈"},
+   {category:"stability",text:"LAB 제출·복귀·장비 설정 확정/취소와 모바일 화면 전환의 자동 회귀 검증을 추가"}]},
   {version:"0.5.4",date:"2026-10-15",changes:[
    {category:"feature",text:"CORE LAB 3종에 예상/결과 이해 확인 2문항씩 총 6문항의 선택형 학습 흐름을 추가"},
    {category:"ui",text:"예상 답안 제출 후에만 생성 파형/결과 설명/SVG 접근성 문구를 공개하고, 관찰 뒤 해석 질문으로 이동"},

@@ -5,7 +5,7 @@ import {VERSION, PARAMETERS, DEVICE_REFERENCE, MONITOR_REFERENCE, initialSetting
 import {generateWaveform, previewScales} from "./waveform-model.js";
 import {beginSettingEdit, preferredEditStep, stepSettingEdit, parseSettingEntry, defaultSettingEdit, acceptSettingEdit} from "./setting-editor.js";
 import {CLINICAL_TOPICS, TOPIC_GROUPS, EDUCATION_SOURCES, MANUAL_SECTIONS} from "./education-content.js";
-import {RELEASE_CATEGORIES, notesForCategory} from "./release-notes.js";
+import {RELEASE_CATEGORIES, notesForCategory, WORKBENCH_VERSION} from "./release-notes.js";
 import {clampRatio, ratioFromClientX, inspectAt} from "./waveform-inspector.js";
 import {PRECLINICAL_CASES,CASE_SOURCES,findCase} from "./preclinical-cases.js";
 import {startCase,chooseCaseAnswer,advanceCase,caseScore} from "./case-engine.js";
@@ -155,7 +155,8 @@ compactWorkspace.addEventListener("change",syncResponsiveSections);
 syncResponsiveSections();
 let circuitView = "parts";
 let assemblyStep = 0;
-document.getElementById("version").textContent = "v" + VERSION;
+document.getElementById("version").textContent = "V" + WORKBENCH_VERSION;
+document.getElementById("version").title = "Workbench 화면 버전 V" + WORKBENCH_VERSION + " · 내부 모델/패키지 v" + VERSION;
 let selectedTopicId=null;
 
 // All educational text is inserted through textContent: no copied page HTML,
@@ -250,7 +251,8 @@ function configureInfoDialog(id,triggerId){
 }
 function renderManual(){
   const root=document.getElementById("manual-dialog-body");root.replaceChildren();
-  root.append(makeElement("p","info-intro","본 설명서는 v"+VERSION+" 교육용 웹 시뮬레이터 사용법이야. 실제 환자 치료나 PB980 실물 설정 조작을 위한 사용설명서가 아니야."));
+  root.append(makeElement("p","info-intro","Workbench V"+WORKBENCH_VERSION+" 교육용 화면 사용법이야. 내부 모델·패키지 버전은 v"+VERSION+"으로 화면 버전과 별도 관리해. 실제 환자 치료나 PB980 실물 설정 조작용 설명서가 아니야."));
+   root.append(makeElement("p","info-intro","CORE·LAB·CASE와 Boyacto 학습실은 독립된 페이지 RAM 상태를 사용해. 답안·메모는 자동 저장되지 않으며 새로고침이나 페이지 이동 시 사라질 수 있어. 현재 공개 코드는 정답 접근을 차단하는 보안 시험 서비스가 아니며 임상 전문가 감수도 완료되지 않았어."));
   for(const section of MANUAL_SECTIONS){
     const block=makeElement("section","manual-section");
     block.append(makeElement("h3",null,section.title));
@@ -264,10 +266,10 @@ let activeReleaseCategory="all";
 function renderReleaseNotes(){
   const root=document.getElementById("changelog-dialog-body");root.replaceChildren();
   const entries=notesForCategory(activeReleaseCategory);
-  root.append(makeElement("p","info-intro","버전별 변경 사항을 카테고리로 나눠 표시해. 세부 검증 결과는 TEST_REPORT와 DEVLOG에 기록돼 있어."));
+  root.append(makeElement("p","info-intro","Workbench V3.x와 이전 v0.x 개발 이력을 구분해 표시해. v0.x는 현재 Workbench 버전을 뜻하지 않아. 세부 자동 검증은 TEST_REPORT와 DEVLOG를 참고해."));
   for(const entry of entries){
     const region=makeElement("section","release-entry");
-    region.append(makeElement("h3",null,"v"+entry.version));
+    region.append(makeElement("h3",null,entry.track==="workbench"?"Workbench V"+entry.version:"이전 v"+entry.version));
     region.append(makeElement("p","release-date",entry.date));
     for(const change of entry.changes){
       const item=makeElement("div","release-item");
