@@ -5,3 +5,5 @@ Changes: explicit selection/disabled state, submit confirmation with selected an
 Follow-up: context-specific LAB return button, state-derived review labels, focus the feedback heading (not the next CTA), stronger viewport assertions. Legacy fixture behavior maintained. Changes are presentation/navigation only.
 
 Device audit on V3.4 HTML at 390 and 1366: pending 8 while committed 5, Accept 8, Cancel of pending 9 retains 8, verified. PEEP help on mobile set hidden help panel while device remained visible; desktop heading still '핵심 개념'. Explicit device educational shortcuts now reveal learning panel on mobile and canonical route updates heading. Added device accept/cancel/help and LAB return to active-shell tests.
+
+CI #283: all earlier regression suites passed; new active-shell test stopped because `.case-feedback strong` matched both submission heading and source heading. Narrowed assertion to direct feedback heading without weakening the requirement. Added full advanced-quiz result navigation and bundled HTML LAB completion/visible-feedback checks.

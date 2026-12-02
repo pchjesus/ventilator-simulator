@@ -42,11 +42,18 @@ try{
   assert.ok(await p.locator("#lab-final-review").isVisible());
   await p.locator("#lab-final-review .learning-next-actions button").last().click();await view("case");
   await p.locator('[data-case-id="orientation"] .wb6-basic-entry').click();
-  await p.locator(".case-answer").first().click();await inView(p.locator(".case-feedback strong").first());assert.match(await p.locator(".case-feedback strong").textContent(),/제출 완료/);
+  await p.locator(".case-answer").first().click();await inView(p.locator(".case-feedback strong").first());assert.match(await p.locator(".case-feedback > strong").textContent(),/제출 완료/);
   await jump("quiz");await p.locator("#core-quiz-root .core-quiz-primary").first().click();await p.locator("#core-quiz-root .core-quiz-answer").first().click();await inView(p.locator("#core-quiz-root .core-quiz-feedback strong").first());
   await p.locator('#core-quiz-root [data-wb-lesson-target="concepts"]').click();await view("concepts");
   await p.locator('.core-concept[open] .core-return-button').first().click();await view("quiz");assert.ok(await p.locator("#core-quiz-root .core-quiz-feedback").isVisible());
   await p.locator('[data-wb3-level="detail"]').click();await p.locator("#advanced-quiz-root .core-quiz-primary").first().click();await p.locator(".wb5-advanced-answer").first().click();await inView(p.locator("#advanced-quiz-root .core-quiz-feedback strong").first());
+  for(let i=1;i<6;i++){await p.locator(".wb5-advanced-next").click();await p.locator(".wb5-advanced-answer").first().click();}
+  await p.locator(".wb5-advanced-next").click();
+  assert.equal(await p.locator("#advanced-quiz-root .wb5-advanced-result").count(),6);
+  await p.locator("#advanced-quiz-root .wb5-advanced-result summary").first().click();
+  await p.locator("#advanced-quiz-root .wb5-advanced-result button").first().click();await view("concepts");
+  await p.locator(".core-concept[open] .core-return-button:visible").first().click();await view("quiz");
+  assert.ok(await p.locator("#advanced-quiz-root .core-quiz-score").isVisible());
   await jump("case");await p.locator(".case-back").first().click();await p.locator('[data-case-id="mas-neonate"] .wb6-advanced-entry').click();await p.locator(".wb6-case-answer").first().click();await inView(p.locator(".case-feedback strong").first());
   assert.equal(await p.locator("#settings").textContent(),device);assert.equal(await p.locator("#monitor").textContent(),monitor);
   if(width<=1100)await p.locator("#wb3-mobile-switch").click();
