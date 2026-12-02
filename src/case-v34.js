@@ -226,7 +226,7 @@ export function createCaseDepthController(onChange){
  const el=(tag,cls,copy)=>{const node=document.createElement(tag);if(cls)node.className=cls;if(copy!==undefined)node.textContent=copy;return node;};
  const button=(copy,fn,cls)=>{const b=el("button",cls,copy);b.type="button";b.addEventListener("click",fn);return b;};
  const status=id=>!sessions.has(id)?"시작 전":sessions.get(id).done?"완료":(sessions.get(id).index+1)+"/3 단계";
- const refresh=selector=>{onChange();document.querySelector(selector)?.focus();};
+ const refresh=selector=>{onChange();const target=document.querySelector(selector);if(target){if(!target.matches("button,input,textarea,a,summary,[tabindex]"))target.tabIndex=-1;target.focus({preventScroll:true});target.scrollIntoView({block:"center",behavior:"auto"});}};
  const open=(id,restart=false)=>{if(restart||!sessions.has(id))sessions.set(id,startCaseDepth(id));if(restart)notes.delete(id);active=id;};
  const close=()=>{active=null;};
  function render(root){
@@ -251,15 +251,16 @@ export function createCaseDepthController(onChange){
    root.append(el("h3","case-result","심화 분석 완료"),el("p","case-score",score.correct+"/"+score.total+" 문항 · 기본 CASE 점수와 별도"));
    for(const [i,step] of task.steps.entries()){const d=el("details","wb6-answer-review");d.append(el("summary",null,(i+1)+". "+step[0]+" · "+(state.answers[i]===step[3]?"개념 확인":"복습 필요")),el("p",null,step[1]),el("p",null,"내 선택: "+step[2][state.answers[i]]),el("p",null,"권장 판단: "+step[2][step[3]]),el("p",null,step[4]));root.append(d);}
    const report=el("section","wb6-report");report.append(el("h3",null,"보고 연습 · 비채점"),el("p",null,"관찰한 사실, 이전 자료, 미확인 항목과 도움 요청을 구분해 직접 작성해 봐. 페이지를 새로고침하면 사라져."));
-   const label=el("label",null,"나의 SBAR 보고");label.htmlFor="wb6-case-report";const input=el("textarea");input.id="wb6-case-report";input.rows=4;input.maxLength=1500;input.value=notes.get(active)||"";const id=active;input.addEventListener("input",()=>notes.set(id,input.value));report.append(label,input);
+   const label=el("label",null,"나의 SBAR 보고");label.htmlFor="wb6-case-report";const input=el("textarea");input.id="wb6-case-report";input.rows=4;input.maxLength=1500;input.value=notes.get(active)||"";const id=active;const note=el("p","wb7-note-status",input.value?"작성 중 · 이 페이지에서 유지됨":"미작성 · 입력하면 이 페이지에서 유지돼.");input.addEventListener("input",()=>{notes.set(id,input.value);note.textContent=input.value?"작성 중 · 이 페이지에서 유지됨":"미작성 · 입력하면 이 페이지에서 유지돼.";});report.append(label,input,note);
    const example=el("details","wb6-answer-review");example.append(el("summary",null,"보고 예시 비교하기"));for(let i=0;i<task.report.length;i+=2){const p=el("p");p.append(el("strong",null,task.report[i]+" · "),document.createTextNode(task.report[i+1]));example.append(p);}report.append(example);root.append(report);
    root.append(button("심화 분석 다시 풀기",()=>{open(state.caseId,true);refresh(".wb6-case-answer");},"case-primary wb6-restart"));
   }else{
    const step=task.steps[state.index],answered=state.answers.length>state.index;
    root.append(el("p","case-progress","심화 "+(state.index+1)+" / "+score.total+" · "+step[0]),el("h3","case-question",step[1]));
    const options=el("div","case-answers");
-   for(const [i,copy] of step[2].entries()){const b=button(String.fromCharCode(65+i)+". "+copy,()=>{sessions.set(active,chooseCaseDepth(state,i));refresh(".wb6-next");},"case-answer wb6-case-answer");b.disabled=answered;if(answered&&state.answers[state.index]===i){b.classList.add("selected");b.setAttribute("aria-pressed","true");}options.append(b);}root.append(options);
-   if(answered){const feedback=el("section","case-feedback");feedback.setAttribute("role","status");feedback.append(el("strong",null,state.answers[state.index]===step[3]?"판단 확인":"복습이 필요한 판단"),el("p",null,"권장 판단: "+step[2][step[3]]),el("p",null,step[4]));root.append(feedback);root.append(button(state.index===score.total-1?"심화 결과 보기":"다음 판단 →",()=>{sessions.set(active,advanceCaseDepth(state));refresh(".wb6-case-answer, .wb6-restart");},"case-primary wb6-next"));}
+   for(const [i,copy] of step[2].entries()){const b=button(String.fromCharCode(65+i)+". "+copy,()=>{sessions.set(active,chooseCaseDepth(state,i));refresh(".case-feedback");},"case-answer wb6-case-answer");b.disabled=answered;if(answered&&state.answers[state.index]===i){b.classList.add("selected");b.setAttribute("aria-pressed","true");}options.append(b);}root.append(options);
+   if(!answered)root.append(el("p","case-hint","선택지를 누르면 바로 제출돼. 이후 해설과 다음 판단을 확인해."));
+   if(answered){const feedback=el("section","case-feedback");feedback.setAttribute("role","status");feedback.dataset.outcome=state.answers[state.index]===step[3]?"correct":"review";feedback.append(el("strong",null,state.answers[state.index]===step[3]?"답안 제출 완료 · 정답":"답안 제출 완료 · 복습 필요"),el("p","wb7-selected-answer","내 선택: "+step[2][state.answers[state.index]]),el("p","wb7-correct-answer","권장 판단: "+step[2][step[3]]),el("p",null,step[4]));root.append(feedback);root.append(button(state.index===score.total-1?"심화 결과 보기":"다음 판단 →",()=>{sessions.set(active,advanceCaseDepth(state));refresh(".case-question, .case-result");},"case-primary wb6-next"));}
   }
   const sources=el("div","case-sources");sources.append(el("strong",null,"원 사례 참고자료 · 문항은 교육적 적용"));for(const id of scenario.sources){const src=CASE_SOURCES[id];if(!src)continue;const a=el("a",null,src.label);a.href=src.url;a.target="_blank";a.rel="noopener noreferrer";sources.append(a);}root.append(sources);
  }

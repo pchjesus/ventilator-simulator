@@ -75,6 +75,7 @@ jobs:
           cp /tmp/ventilator-v3-index.html index.html
           node tests/workbench-v3-browser-check.mjs
           node tests/learning-interiors-browser-check.mjs
+          node tests/learning-flow-v341-browser-check.mjs
           python3 scripts/build-standalone-preview.py . artifacts/offline-review
           node tests/offline-preview-browser-check.mjs
       - name: Upload offline HTML for diagnosis

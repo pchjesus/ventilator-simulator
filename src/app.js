@@ -909,12 +909,14 @@ function renderReflection(root,scenario){
     area.id=id;area.className="case-reflection-input";area.rows=3;
     area.placeholder="관찰한 사실, 아직 확인되지 않은 점, 지도자에게 보고할 내용을 정리해봐.";
     area.value=notes[i]||"";area.maxLength=1000;
+    const note=makeElement("p","wb7-note-status",area.value?"작성 중 · 이 페이지에서 유지됨":"미작성 · 입력하면 이 페이지에서 유지돼.");
     area.addEventListener("input",()=>{
+      note.textContent=area.value?"작성 중 · 이 페이지에서 유지됨":"미작성 · 입력하면 이 페이지에서 유지돼.";
       const next=[...(reflectionNotes.get(scenario.id)||["","",""])];
       next[i]=area.value;
       reflectionNotes.set(scenario.id,next);
     });
-    label.append(area);block.append(label);
+    label.append(area);block.append(label);if(hasCaseDepth())block.append(note);
   }
   root.append(block);
 }
@@ -985,7 +987,7 @@ function renderCaseAction(root,scenario,step){
    if(caseActionAnswers.has(key))return;
    caseActionAnswers.set(key,option.id);
    renderCase();
-   document.querySelector(".case-action-result")?.focus();
+   focusLearning(document.querySelector(".case-action-result"));
   },"case-action-option");
   btn.disabled=Boolean(selectedId);
   if(selectedId===option.id){btn.classList.add("selected");btn.setAttribute("aria-pressed","true");}
@@ -1164,7 +1166,7 @@ function renderCase(){
       if(caseState.answers.length>caseState.index)return;
       caseState=chooseCaseAnswer(caseState,option.id);
       saveCaseSession();renderCase();
-      root.querySelector(".case-next")?.focus();
+      focusLearning(root.querySelector(hasCaseDepth()?".case-feedback":".case-next"));
     },"case-answer");
     btn.disabled=Boolean(chosen);
     if(chosen&&option.id===chosen.choiceId){
@@ -1177,7 +1179,8 @@ function renderCase(){
   if(chosen){
     const option=step.options.find(x=>x.id===chosen.choiceId);
     const feedback=makeElement("section","case-feedback");
-    feedback.append(makeElement("strong",null,chosen.correct?"핵심 판단 확인":"복습이 필요한 판단"));
+    feedback.append(makeElement("strong",null,hasCaseDepth()?(chosen.correct?"답안 제출 완료 · 정답":"답안 제출 완료 · 복습 필요"):(chosen.correct?"핵심 판단 확인":"복습이 필요한 판단")));
+    if(hasCaseDepth()){feedback.setAttribute("role","status");feedback.dataset.outcome=chosen.correct?"correct":"review";feedback.append(makeElement("p","wb7-selected-answer","내 선택: "+option.label),makeElement("p","wb7-correct-answer","권장 판단: "+step.options.find(x=>x.id===step.answer).label));}
     feedback.append(makeElement("p",null,option.feedback));
     feedback.append(makeElement("p","case-why","판단 이유 · "+step.explanation));
     appendCaseEvidence(feedback,step,scenario);
@@ -1186,10 +1189,10 @@ function renderCase(){
     root.append(caseButton(caseState.index===score.total-1?"결과·복습 보기":"다음 문항 →",()=>{
       caseState=advanceCase(caseState);
       saveCaseSession();renderCase();
-      (root.querySelector(".case-answer")||root.querySelector(".case-primary"))?.focus();
+      focusLearning(hasCaseDepth()?root.querySelector(".case-question")||root.querySelector(".case-result"):root.querySelector(".case-answer")||root.querySelector(".case-primary"));
     },"case-next case-primary"));
   }else{
-    root.append(makeElement("p","case-hint","선택 후 이유와 참고 근거가 나타나. 실제 장비 설정이나 사례 수치는 바뀌지 않아."));
+    root.append(makeElement("p","case-hint",hasCaseDepth()?"선택지를 누르면 바로 제출돼. 이후 판단 근거를 확인하고 다음 문항으로 넘어가.":"선택 후 이유와 참고 근거가 나타나. 실제 장비 설정이나 사례 수치는 바뀌지 않아."));
   }
   caseSources(root,scenario.sources);
 }
@@ -1665,7 +1668,7 @@ function renderCoreQuiz(){
      if(coreQuizState.answers.length!==coreQuizState.index)return;
      coreQuizState=chooseCoreAnswer(coreQuizState,choice.id);
      renderCoreQuiz();
-     root.querySelector(".core-quiz-next")?.focus();
+     focusLearning(root.querySelector(hasCaseDepth()?".core-quiz-feedback":".core-quiz-next"));
    },"core-quiz-answer");
    answer.disabled=Boolean(answered);
    if(answered&&answered.choiceId===choice.id){answer.classList.add("selected");answer.setAttribute("aria-pressed","true");}
@@ -1675,7 +1678,8 @@ function renderCoreQuiz(){
  if(answered){
    const feedback=makeElement("section","core-quiz-feedback");
    feedback.setAttribute("role","status");
-   feedback.append(makeElement("strong",null,answered.correct?"개념 확인":"오개념 복습"));
+   feedback.append(makeElement("strong",null,hasCaseDepth()?(answered.correct?"답안 제출 완료 · 정답":"답안 제출 완료 · 복습 필요"):(answered.correct?"개념 확인":"오개념 복습")));
+   if(hasCaseDepth()){feedback.dataset.outcome=answered.correct?"correct":"review";feedback.append(makeElement("p","wb7-selected-answer","내 선택: "+question.options.find(o=>o.id===answered.choiceId).label),makeElement("p","wb7-correct-answer","정답: "+question.options.find(o=>o.id===question.answer).label));}
    feedback.append(makeElement("p",null,question.rationale));
    const notes=makeElement("ol","core-quiz-explanations");
    for(const choice of question.options){
@@ -1689,9 +1693,9 @@ function renderCoreQuiz(){
    root.append(quizButton("관련 핵심 카드 복습",()=>openCoreConcept(question.conceptId),"core-quiz-secondary","concepts"));
    root.append(quizButton(coreQuizState.index===CORE_QUESTIONS.length-1?"결과·오개념 복습 보기":"다음 문항 →",()=>{
      coreQuizState=advanceCoreQuiz(coreQuizState);renderCoreQuiz();
-     (root.querySelector(".core-quiz-answer")||root.querySelector(".core-quiz-primary"))?.focus();
+     focusLearning(hasCaseDepth()?root.querySelector(".core-quiz-question")||root.querySelector(".core-quiz-score"):root.querySelector(".core-quiz-answer")||root.querySelector(".core-quiz-primary"));
    },"core-quiz-next core-quiz-primary"));
- }else root.append(makeElement("p","core-quiz-instruction","답을 선택하면 선택지 전체의 간결한 해설과 근거가 나타나. 실제 시뮬레이터 수치는 변하지 않아."));
+ }else root.append(makeElement("p","core-quiz-instruction",hasCaseDepth()?"선택지를 누르면 바로 제출돼. 제출 후 정답과 근거를 확인할 수 있어.":"답을 선택하면 선택지 전체의 간결한 해설과 근거가 나타나. 실제 시뮬레이터 수치는 변하지 않아."));
 }
 
 /* V3.3: independent advanced assessment; old fixture and Boyacto have no root. */
@@ -1714,7 +1718,12 @@ function renderAdvancedCore(){
  const state=advancedCoreState,score=scoreAdvancedCore(state);
  if(state.done){
   root.append(makeElement("p","core-quiz-score","심화 완료 · "+score.correct+" / "+score.total+"문항 · 형성학습 참고"));
-  for(const [i,q] of ADVANCED_CORE_QUESTIONS.entries())root.append(makeElement("p","wb5-advanced-result",(i+1)+". "+CORE_LESSONS.find(l=>l.id===q.conceptId).title+" · "+(state.answers[i]===q.answer?"개념 확인":"복습 필요")));
+   for(const [i,q] of ADVANCED_CORE_QUESTIONS.entries()){
+    const row=makeElement("details","wb5-advanced-result");
+    row.append(makeElement("summary",null,(i+1)+". "+CORE_LESSONS.find(l=>l.id===q.conceptId).title+" · "+(state.answers[i]===q.answer?"정답":"복습 필요")),makeElement("p",null,q.stem),makeElement("p",null,"내 선택: "+q.options[state.answers[i]]),makeElement("p",null,"정답: "+q.options[q.answer]),makeElement("p",null,q.rationale));
+    row.append(button("관련 개념 복습",()=>openCoreConcept(q.conceptId),"core-quiz-secondary"));root.append(row);
+   }
+   root.append(button("파형 LAB으로 이동 →",()=>navigateLearning("lab")),button("CASE로 적용하기 →",()=>navigateLearning("case"),"core-quiz-secondary"));
   root.append(button("심화 평가 다시 풀기",()=>{advancedCoreState=startAdvancedCore();renderAdvancedCore();root.querySelector(".wb5-advanced-answer")?.focus();}));
   return;
  }
@@ -1724,15 +1733,17 @@ function renderAdvancedCore(){
  root.append(makeElement("h4","core-quiz-question",q.stem));
  const choices=makeElement("div","core-quiz-options");
  for(const [i,label] of q.options.entries()){
-  const choice=button(String.fromCharCode(65+i)+". "+label,()=>{advancedCoreState=chooseAdvancedCore(advancedCoreState,i);renderAdvancedCore();root.querySelector(".wb5-advanced-next")?.focus();},"core-quiz-answer wb5-advanced-answer");
+  const choice=button(String.fromCharCode(65+i)+". "+label,()=>{advancedCoreState=chooseAdvancedCore(advancedCoreState,i);renderAdvancedCore();focusLearning(root.querySelector(".core-quiz-feedback"));},"core-quiz-answer wb5-advanced-answer");
   choice.disabled=answered;if(answered&&state.answers[state.index]===i){choice.classList.add("selected");choice.setAttribute("aria-pressed","true");}choices.append(choice);
  }
  root.append(choices);
+ if(!answered)root.append(makeElement("p","core-quiz-instruction","선택지를 누르면 바로 제출돼."));
  if(answered){
   const feedback=makeElement("section","core-quiz-feedback");feedback.setAttribute("role","status");
-  feedback.append(makeElement("strong",null,state.answers[state.index]===q.answer?"개념 확인":"복습 필요"),makeElement("p",null,"적절한 판단: "+q.options[q.answer]),makeElement("p",null,q.rationale));
+  feedback.dataset.outcome=state.answers[state.index]===q.answer?"correct":"review";
+  feedback.append(makeElement("strong",null,state.answers[state.index]===q.answer?"답안 제출 완료 · 정답":"답안 제출 완료 · 복습 필요"),makeElement("p","wb7-selected-answer","내 선택: "+q.options[state.answers[state.index]]),makeElement("p","wb7-correct-answer","정답: "+q.options[q.answer]),makeElement("p",null,q.rationale));
   quizSources(feedback,q.sourceIds);root.append(feedback);
-  root.append(button(state.index===score.total-1?"심화 결과 보기":"다음 문항 →",()=>{advancedCoreState=advanceAdvancedCore(advancedCoreState);renderAdvancedCore();(root.querySelector(".wb5-advanced-answer")||root.querySelector(".core-quiz-primary"))?.focus();},"core-quiz-primary wb5-advanced-next"));
+  root.append(button(state.index===score.total-1?"심화 결과 보기":"다음 문항 →",()=>{advancedCoreState=advanceAdvancedCore(advancedCoreState);renderAdvancedCore();focusLearning(root.querySelector(".core-quiz-question")||root.querySelector(".core-quiz-score"));},"core-quiz-primary wb5-advanced-next"));
  }
 }
 renderAdvancedCore();
