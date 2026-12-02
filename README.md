@@ -1,3 +1,13 @@
+## 현재 운영 기준 — Workbench V3.4.1 (2026-12-02)
+
+> **현재 배포:** [웹 시뮬레이터](https://pchjesus.github.io/ventilator-simulator/) · PR #38 병합 `main ce1d9e6006dc439b61b1cd9a8fac50e554db8478` · [main CI #285 전체 통과](https://github.com/pchjesus/ventilator-simulator/actions/runs/46830445302) (102/102 Node) · [Pages 배포 성공](https://github.com/pchjesus/ventilator-simulator/actions/runs/46830441554). 장비는 PB980 **참고형 교육용**이며 실제 장비·임상 효과 검증은 하지 않았다.
+>
+> **이후 개발:** [V3.4.1 이후 확정 로드맵](docs/ROADMAP_V3_POST_341.md) · [새 채팅 인수인계](docs/NEW_CHAT_V3_POST_341.md). **사용자 UX 확정:** Boyacto 학습실 이동 시 진행 정보가 있을 때만 확인(A), 정답 없는 인쇄형 학생 HTML 활동지(A), V4.0 방향은 V3.8 이후 결정. **아직 구현된 기능이 아님.** Workbench V3.4.1 표기와 기존 엔진 `0.5.4` 표기는 서로 다른 버전 계층이며 V3.4.2에서 표시 정책을 정리할 계획이다.
+>
+> **아래 2026-10월 v0.x/PR #35 등 기록은 해당 당시의 개발 이력**이다. “현재/미병합/Private” 등의 과거형 현황은 최신 운영 상태로 해석하지 말 것.
+
+---
+
 > **v0.6.0 B+ 통합 RC 개발 진행 중 (2026-10-15):** 현재 사용자 실행 기능 버전은 여전히 **v0.5.4**다. [Draft PR #35](https://github.com/pchjesus/ventilator-simulator/pull/35)에서 기존 5개 학습 단계의 비강제 안내, CORE→LAB→CASE 다음 이동, 기존 CORE/LAB/CASE 독립 RAM 상태에서 읽기만 하는 진행 요약 및 콘텐츠 무결성 테스트를 개발 중이다. [교수자 LAB 지도안](docs/FACULTY_LAB_GUIDE_v0.6.0_DRAFT.md)·[감사 매트릭스](docs/CONTENT_REVIEW_MATRIX_v0.6.0.md)·[학생 활동지 형식 중립 원고](docs/STUDENT_WORKSHEET_SOURCE_v0.6.0_DRAFT.md)가 있으나, **학생 활동지 최종 형식/독립 학습실 이동 UX는 미승인**이며 수업용 최종 ZIP·v0.6.0 FINAL은 아직 출시하지 않았다. 임상/실기기/학생 검증 미완료. 최종 SHA의 FULL CI/패키지 검증 후에만 기술 릴리스 판단.
 
 > **공통 UI/UX 디자인 설계 기준 (2026-10-15):** 향후 학습 화면은 [Educational UI Design Standard v1.1](docs/EDUCATIONAL_UI_DESIGN_STANDARD_v1.1.md)을 참고한다. Boyacto 독립 PB980 학습실을 학생용 디자인 레퍼런스로 사용하되, 기존 장비 UI·모델·학습 상태는 별도 승인 없이 변경하지 않는다. **이 커밋은 문서 등록이며 UI 기능 변경이 아니다.**
